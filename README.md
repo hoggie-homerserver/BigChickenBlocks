@@ -1,270 +1,119 @@
-![modloader: fabric](https://img.shields.io/badge/modloader-fabric-dbd0b4)
-![enviroment: server and client](https://img.shields.io/badge/environment-client%20and%20server-b01fe0)
+﻿![modloader: fabric](https://img.shields.io/badge/modloader-fabric-dbd0b4)
+![environment: client and server](https://img.shields.io/badge/environment-client%20and%20server-b01fe0)
 
 # BigChickenBlocks
 
+Datapack-driven custom blocks for Fabric (1.21.11). Create custom blocks with vanilla models, custom shapes/collision, waterlogging, light, growth, redstone, and creative-tab entries.
 
-> A set of QoL improvements, designed for datapacks.
+Depends on **BigChickenLibrary**.
 
-## Client-side Features
+## Datapack paths
 
-### Force close a GUI screen
-Pressing `Alt+Escape` while in a screen/dialog, will force it to close.
+Custom block definitions are loaded from either path:
+- `data/<namespace>/bigchickenblocks/block/<id>.json` (dynamic registry)
+- `data/<namespace>/block/<id>.json` (literal fallback)
 
-> Access the config via `config/bigchickenblocks.json` or [Mod Menu](https://modrinth.com/mod/modmenu)
+After changing datapack files, run `/reload`. Some properties (like light) are baked into block state at placement, so place a new block to test.
 
-
-### Disable Focus Border (default = `True`)
-
-Disables the white outline around text elements in dialogs.
-
-> Disable Focus Border = `False`
-![](./assets/screenshots/disabled_focus_border_off.png)
-
-> Disable Focus Border = `True`
-![](./assets/screenshots/disabled_focus_border_on.png)
-
-### Disable Warning Box (default = `True`)
-
-Disables the warning box on custom dialogs.
-
-> Disable Warning Box = `False`
-![](./assets/screenshots/disabled_warning_box_off.png)
-
-> Disable Warning Box = `True`
-![](./assets/screenshots/disabled_warning_box_on.png)
-
-### Disable Command Warning Screen (default = `True`)
-
-Disables the warning screen when running commands of op-level 1+.
-
-> Disable Command Warning Screen = `False`
-![](./assets/screenshots/disabled_command_warning_off.gif)
-
-> Disable Command Warning Screen = `True`
-![](./assets/screenshots/disabled_command_warning_on.gif)
-
-### Disable Experimental Features Warning Screen (default = `True`)
-
-Disables the warning screen when opening a world that uses experimental features.
-
-## Server-side Features
-
-### Gamerule `bigchickenblocks:send_trigger_feedback` (default = `sourceAndOps`)
-
-Controls the feedback of the `/trigger` command directly.
-
-Possible values:
-
-`disabled`: No command feedback shown to any player.
-
-`sourceOnly`: Command feedback only show to the player that ran it.
-
-`sourceAndOps`: Command feedback shown to the player that ran it *and* operators.
-
----
-
-### Gamerule `bigchickenblocks:broadcast_macro_failure` (default = `false`)
-
-If enabled, macros that fail to be instantiated will be broadcast to *all* operators on the server.
-
----
-
-### Gamerule `bigchickenblocks:log_macro_failure` (default = `false`)
-
-If enabled, macros that fail to be instantiated will be logged in the game's output log.
-
----
-
-### Disabled rate limit for `/trigger`
-
-Unopped players will no longer be kicked for spamming when using `/trigger`.
-
----
-
-### Custom Creative Mode Tabs
-
-BigChickenBlocks provides datapacks with the ability of adding items to the creative mode menu. This is done through 2 new resource types:
-
-- **Item Source**: Where to get the item data from
-- **Creative Tab**: The display settings for the tab
-
-#### Item Source (`bigchickenblocks/item_source`)
-
-There are currently 3 source types:
-
-`bigchickenblocks:item` is a basic item template, same format as a recipe output
+## Custom block definition (`.../block/<id>.json`)
 
 ```json
 {
-  "type": "bigchickenblocks:item",
-  "item": {
-    "id": "<item_id>",
-    "components": {
-      <map of components>
-    }
-  },
-  "after": {
-    "items": <id/tag/list>,
-    "components": {
-      <map of components>
-    },
-    "predicates": {
-      <map of predicates>
-    }
-  },
-  "operator": <operator only? true/false>
-}
-```
-**Example**
-```json
-{
-  "type": "bigchickenblocks:item",
-  "item": {
-    "id": "minecraft:poisonous_potato",
-    "components": {
-      "minecraft:item_name": "NOT Poisonous Potato"
-    }
-  }
-}
-```
----
-`bigchickenblocks:loot` uses the first output of a loot table
-
-```json
-{
-  "type": "bigchickenblocks:loot",
-  "loot": "<loot table location>",
-  "after": {
-    "items": <id/tag/list>,
-    "components": {
-      <map of components>
-    },
-    "predicates": {
-      <map of predicates>
-    }
-  },
-  "operator": <operator only? true/false>
-}
-```
-
-**Example:**
-```json
-{
-  "type": "bigchickenblocks:loot",
-  "loot": "namespace:items/my_loot_table"
-}
-```
----
-`bigchickenblocks:group` allows you to reference multiple item sources
-
-```json
-{
-  "type": "bigchickenblocks:group",
-  "items": <id/tag/list of item sources>,
-  "after": {
-    "items": <id/tag/list>,
-    "components": {
-      <map of components>
-    },
-    "predicates": {
-      <map of predicates>
-    }
-  },
-  "operator": <operator only? true/false>
-}
-```
-
-**Example:**
-
-```json
-{
-  "type": "bigchickenblocks:group",
-  "items": [
-    {
-      "type": "bigchickenblocks:item",
-      "item": {
-        "id": "minecraft:poisonous_potato"
-      }
-    },
-    {
-      "type": "bigchickenblocks:loot",
-      "loot": "namespace:items/my_loot_table"
-    },
-    {
-      "type": "bigchickenblocks:group",
-      "items": [
-        ...
-      ]
-    }
-  ]
-}
-```
-
-Group's are even more powerful when combined with the following two fields, common to all item sources:
-
-`after` - An item predicate, used to place an item source after another item in the menu (see the section on adding to a vanilla tab)
-
-`operator` - An item only shown to operators
-<hr/>
-#### Creative Tab (`bigchickenblocks/creative_tab`)
-
-The creative tab allows you to add a unique tab to the creative mode inventory.
-
-```json
-{
-  "icon": {
-    "id": "minecraft:diamond",
-    "components": {}
-  },
-  "title": "I'm a text component!",
-  "items": [
-    <item sources>
-  ]
-}
-```
-
-##### Adding to an existing tab
-
-All vanilla tabs can be extended with the following setup:
-
-An item source tab placed at `minecraft:tags/bigchickenblocks/item_source/<id>.json`, valid ids below:
-- `building_blocks`
-- `colored_blocks`
-- `natural_blocks`
-- `functional_blocks`
-- `redstone_blocks`
-- `tools_and_utilities`
-- `combat`
-- `food_and_drinks`
-- `ingredients`
-- `spawn_eggs`
-- `op_blocks`
-
-Within that tag you can reference one of your own item sources, ex. 
-`minecraft:tags/bigchickenblocks/item_source/building_blocks.json`
-```json
-{
-  "values": [
-    "example:my_source"
-  ]
-}
-```
-
-`example:bigchickenblocks/item_source/my_source`
-```json
-{
-  "type": "bigchickenblocks:group",
-  "items": [
-    {
-      "type": "bigchickenblocks:item",
-      "item": {
-        "id": "minecraft:poisonous_potato"
-      }
-    }
+  "model": "minecraft:stone",
+  "shape": [
+    { "from": [0, 0, 0], "to": [16, 16, 16] }
   ],
-  "after": {
-    "items": "minecraft:oak_log"
+  "collision_shape": [
+    { "from": [0, 0, 0], "to": [16, 16, 16] }
+  ],
+  "waterloggable": false,
+  "stair_connecting": false,
+  "walk_through": false,
+  "light_level": 0,
+  "destroy_time": 1.5,
+  "explosion_resistance": 6.0,
+  "random_ticks": false,
+  "growth_chance": 1.0,
+  "growth_items": ["minecraft:bone_meal"],
+  "tick_replace_definition": "practicebot:example_crop_grown",
+  "can_place_on": ["minecraft:farmland", "minecraft:dirt"],
+  "redstone_power": 0,
+  "strong_redstone_power": 0,
+  "comparator_output": 0,
+  "on_powered_definition": "practicebot:example_redstone_on",
+  "on_unpowered_definition": "practicebot:example_redstone",
+  "on_powered_command": "say powered",
+  "on_unpowered_command": "say unpowered"
+}
+```
+
+### Fields
+
+- `shape` - outline/selection boxes (16x16x16 model units). Default full block.
+- `collision_shape` - collision boxes. Empty list = no collision.
+- `model` - vanilla block id whose model/state is rendered.
+- `waterloggable` - allow waterlogging (default `true`, also requires gamerule).
+- `stair_connecting` - allow stair corner connections for stair-like models (default `true`, also requires gamerule).
+- `walk_through` - removes collision but keeps outline (default `false`).
+- `light_level` - emitted light 0-15 (default `0`). Baked at placement.
+- `destroy_time` - mining hardness; negative = unbreakable (default `-1.0`).
+- `explosion_resistance` - blast resistance (default `3600000.0`).
+- `random_ticks` - receive random ticks (default `false`).
+- `growth_chance` - chance to advance on random tick, 0.0-1.0 (default `1.0`).
+- `growth_items` - items that advance growth when used on the block (e.g. bonemeal).
+- `tick_replace_definition` - definition id to swap to on growth/random tick.
+- `can_place_on` - block ids this block may be placed on.
+- `redstone_power` - weak redstone output 0-15.
+- `strong_redstone_power` - strong/direct redstone output 0-15.
+- `comparator_output` - comparator output 0-15.
+- `on_powered_definition` / `on_unpowered_definition` - definition swaps on redstone edge.
+- `on_powered_command` / `on_unpowered_command` - command/function run on redstone edge.
+
+## Creative tabs
+
+BigChickenBlocks provides datapack-defined creative tabs and item sources.
+
+### Item Source (`bigchickenblocks/item_source`)
+
+Types: `bigchickenblocks:item`, `bigchickenblocks:loot`, `bigchickenblocks:group`.
+
+Example custom block item:
+```json
+{
+  "type": "bigchickenblocks:item",
+  "item": {
+    "id": "bigchickenblocks:custom_block",
+    "components": {
+      "minecraft:item_model": "minecraft:stone",
+      "minecraft:block_entity_data": {
+        "id": "bigchickenblocks:custom_block",
+        "definition": "practicebot:example_stone"
+      },
+      "minecraft:item_name": {"text":"Example Stone","color":"gray"}
+    }
   }
 }
 ```
+
+### Creative Tab (`bigchickenblocks/creative_tab`)
+
+```json
+{
+  "icon": { "id": "minecraft:diamond" },
+  "title": "My Tab",
+  "items": [ ... ]
+}
+```
+
+## Gamerules
+
+- `custom_block_waterlogging` - enable/disable custom block waterlogging.
+- `custom_block_stair_connecting` - enable/disable stair corner connecting.
+
+Both also require the per-block JSON flags (`waterloggable`, `stair_connecting`).
+
+## Notes
+
+- Use the exact block definition id in `minecraft:block_entity_data.definition`.
+- For crops/growth, use multiple definition files chained with `tick_replace_definition`.
+- Redstone commands run server-side at the block position.
