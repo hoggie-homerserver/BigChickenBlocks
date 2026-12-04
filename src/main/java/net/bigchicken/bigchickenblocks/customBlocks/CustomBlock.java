@@ -9,6 +9,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -29,6 +30,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.StairsShape;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
@@ -56,6 +58,8 @@ public class CustomBlock extends BaseEntityBlock implements SimpleWaterloggedBlo
      * (game rule + {@code stair_connecting} JSON flag) so the client never has to read a game rule.
      */
     public static final BooleanProperty CONNECTS = BooleanProperty.create("connects");
+    /** Emitted light level (0-15), baked from definition at placement. */
+    public static final IntegerProperty LIGHT = IntegerProperty.create("light", 0, 15);
     public static final MapCodec<CustomBlock> CODEC = simpleCodec(CustomBlock::new);
 
     public CustomBlock(Properties properties) {
@@ -66,7 +70,8 @@ public class CustomBlock extends BaseEntityBlock implements SimpleWaterloggedBlo
                 .setValue(SHAPE, StairsShape.STRAIGHT)
                 .setValue(DOUBLE, false)
                 .setValue(WATERLOGGED, false)
-                .setValue(CONNECTS, false));
+                .setValue(CONNECTS, false)
+                .setValue(LIGHT, 0));
     }
 
     @Override
@@ -76,7 +81,7 @@ public class CustomBlock extends BaseEntityBlock implements SimpleWaterloggedBlo
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, HALF, SHAPE, DOUBLE, WATERLOGGED, CONNECTS);
+        builder.add(FACING, HALF, SHAPE, DOUBLE, WATERLOGGED, CONNECTS, LIGHT);
     }
 
     @Nullable
@@ -112,13 +117,25 @@ public class CustomBlock extends BaseEntityBlock implements SimpleWaterloggedBlo
         boolean connects = definition.map(d -> d.isStairsLike() && d.stairConnecting()).orElse(false)
                 && BigChickenGameRules.stairConnecting(level);
 
+        int light = definition.map(CustomBlockDefinition::lightLevel).orElse(0);
+        light = Math.max(0, Math.min(15, light));
+
         BlockState state = this.defaultBlockState()
                 .setValue(FACING, facing)
                 .setValue(HALF, bottom ? Half.BOTTOM : Half.TOP)
                 .setValue(SHAPE, StairsShape.STRAIGHT)
                 .setValue(DOUBLE, false)
                 .setValue(WATERLOGGED, waterlogged)
-                .setValue(CONNECTS, connects);
+                .setValue(CONNECTS, connects)
+                .setValue(LIGHT, light);
+
+        java.util.Optional<java.util.List<Identifier>> allowed = definition.flatMap(CustomBlockDefinition::canPlaceOn);
+        if (allowed.isPresent()) {
+            Identifier belowId = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos.below()).getBlock());
+            if (!allowed.get().contains(belowId)) {
+                return null;
+            }
+        }
 
         if (connects) {
             state = state.setValue(SHAPE, getStairsShape(state, level, pos));
@@ -184,9 +201,13 @@ public class CustomBlock extends BaseEntityBlock implements SimpleWaterloggedBlo
     private static Optional<CustomBlockDefinition> definitionOf(Level level, ItemStack stack) {
         Identifier id = itemDefinition(stack);
         if (id == null) return Optional.empty();
-        return level.registryAccess()
+        Optional<CustomBlockDefinition> fromRegistry = level.registryAccess()
                 .lookup(BigChickenBlocksRegistries.CUSTOM_BLOCK_REGISTRY_KEY)
                 .flatMap(registry -> registry.getOptional(id));
+        if (fromRegistry.isPresent()) {
+            return fromRegistry;
+        }
+        return CustomBlockDataLoader.get(id);
     }
 
     private static boolean sameDefinition(BlockPlaceContext context, ItemStack stack) {
@@ -260,6 +281,60 @@ public class CustomBlock extends BaseEntityBlock implements SimpleWaterloggedBlo
     }
 
     @Override
+    protected boolean isRandomlyTicking(BlockState state) {
+        return true; // checked per-definition at tick time
+    }
+
+    @Override
+    protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+        BlockEntity be = level.getBlockEntity(pos);
+        if (be instanceof CustomBlockEntity custom) {
+            java.util.Optional<java.util.List<Identifier>> allowed = custom.getDefinition().flatMap(CustomBlockDefinition::canPlaceOn);
+            if (allowed.isPresent()) {
+                BlockState below = level.getBlockState(pos.below());
+                Identifier belowId = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(below.getBlock());
+                if (!allowed.get().contains(belowId)) {
+                    return false;
+                }
+            }
+        }
+        return super.canSurvive(state, level, pos);
+    }
+
+    @Override
+    protected void randomTick(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, RandomSource random) {
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        if (!(blockEntity instanceof CustomBlockEntity custom)) {
+            return;
+        }
+        java.util.Optional<CustomBlockDefinition> def = custom.getDefinition();
+        if (def.isEmpty() || !def.get().randomTicks()) {
+            return;
+        }
+        def.get().tickReplaceDefinition().ifPresent(nextId -> {
+            custom.setDefinitionId(nextId);
+            // keep block state (waterlogged/facing/etc.) but refresh visuals/collision on clients
+            level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
+        });
+    }
+
+    @Override
+    protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
+        float destroyTime = -1.0F;
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        if (blockEntity instanceof CustomBlockEntity custom) {
+            destroyTime = custom.getDefinition()
+                    .map(CustomBlockDefinition::destroyTime)
+                    .orElse(-1.0F);
+        }
+        if (destroyTime < 0.0F) {
+            return 0.0F;
+        }
+        int divisor = player.hasCorrectToolForDrops(state) ? 30 : 100;
+        return player.getDestroySpeed(state) / destroyTime / (float) divisor;
+    }
+
+    @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         BlockEntity be = level.getBlockEntity(pos);
         VoxelShape shape = be instanceof CustomBlockEntity custom ? custom.getShape() : Shapes.block();
@@ -277,6 +352,9 @@ public class CustomBlock extends BaseEntityBlock implements SimpleWaterloggedBlo
     protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess scheduledTickAccess,
                                      BlockPos pos, Direction direction, BlockPos neighbourPos,
                                      BlockState neighbourState, RandomSource random) {
+        if (direction == Direction.DOWN && !state.canSurvive(level, pos)) {
+            return net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+        }
         if (state.getValue(WATERLOGGED)) {
             scheduledTickAccess.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }

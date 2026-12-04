@@ -25,6 +25,7 @@ public class CustomBlocks {
                     .noLootTable()
                     .noOcclusion()
                     .pushReaction(PushReaction.BLOCK)
+                    .lightLevel(state -> state.getValue(CustomBlock.LIGHT))
                     .isValidSpawn((state, level, pos, type) -> false)
                     .isRedstoneConductor((state, level, pos) -> false)
                     .isSuffocating((state, level, pos) -> false)

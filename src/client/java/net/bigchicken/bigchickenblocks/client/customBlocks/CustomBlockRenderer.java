@@ -82,7 +82,9 @@ public class CustomBlockRenderer implements BlockEntityRenderer<CustomBlockEntit
     }
 
     private static void submitBlock(PoseStack poseStack, SubmitNodeCollector collector, CustomBlockRenderState state, BlockState visual) {
-        // OverlayTexture.NO_OVERLAY is required here: overlay 0 is the red damage flash overlay.
-        collector.submitBlock(poseStack, visual, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+        // Render the model directly to avoid face-culling issues when this BER occupies a block space.
+        var model = Minecraft.getInstance().getBlockRenderer().getBlockModel(visual);
+        collector.submitBlockModel(poseStack, Sheets.cutoutBlockSheet(), model, 1.0F, 1.0F, 1.0F,
+                state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
     }
 }

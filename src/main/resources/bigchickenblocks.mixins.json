@@ -3,7 +3,8 @@
   "package": "net.bigchicken.bigchickenblocks.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "MappedRegistryAccessor"
+    "MappedRegistryAccessor",
+    "ExplosionDamageCalculatorMixin"
   ],
   "injectors": {
     "defaultRequire": 1

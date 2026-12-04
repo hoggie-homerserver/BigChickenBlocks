@@ -15,8 +15,11 @@ public class BigChickenBlocksRegistries {
     public static final ResourceKey<Registry<ItemSource>> ITEM_SOURCE_REGISTRY_KEY =
             ResourceKey.createRegistryKey(BigChickenBlocks.id("item_source"));
 
+    /**
+     * Datapack path: {@code data/<namespace>/bigchickenblocks/block/<id>.json}.
+     */
     public static final ResourceKey<Registry<CustomBlockDefinition>> CUSTOM_BLOCK_REGISTRY_KEY =
-            ResourceKey.createRegistryKey(BigChickenBlocks.id("custom_block"));
+            ResourceKey.createRegistryKey(BigChickenBlocks.id("block"));
 
     public static void initialize() {
         DynamicRegistries.register(CREATIVE_TABS_REGISTRY_KEY, CreativeTabConfig.CODEC);

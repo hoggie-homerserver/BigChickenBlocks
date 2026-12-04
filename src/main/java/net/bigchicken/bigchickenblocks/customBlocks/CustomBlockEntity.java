@@ -82,10 +82,19 @@ public class CustomBlockEntity extends BlockEntity {
                 .orElseGet(() -> CustomBlocks.CUSTOM_BLOCK.defaultBlockState());
     }
 
+    public java.util.Optional<CustomBlockDefinition> getDefinition() {
+        return resolveDefinition();
+    }
+
     private java.util.Optional<CustomBlockDefinition> resolveDefinition() {
         if (definitionId == null || level == null) return java.util.Optional.empty();
         var reg = level.registryAccess().lookup(BigChickenBlocksRegistries.CUSTOM_BLOCK_REGISTRY_KEY);
-        return reg.flatMap(r -> r.getOptional(definitionId));
+        java.util.Optional<CustomBlockDefinition> fromRegistry = reg.flatMap(r -> r.getOptional(definitionId));
+        if (fromRegistry.isPresent()) {
+            return fromRegistry;
+        }
+        // Fallback for literal data/<namespace>/block/<id>.json files.
+        return CustomBlockDataLoader.get(definitionId);
     }
 
     /**

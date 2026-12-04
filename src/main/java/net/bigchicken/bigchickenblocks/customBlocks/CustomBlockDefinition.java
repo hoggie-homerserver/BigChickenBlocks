@@ -27,6 +27,13 @@ import java.util.Optional;
  *       global {@code custom_block_stair_connecting} game rule still has to be on.</li>
  *   <li>{@code walk_through} - keep the outline for breaking but remove all collision
  *       (default {@code false}).</li>
+ *   <li>{@code light_level} - emitted light, 0-15 (default {@code 0}).</li>
+ *   <li>{@code destroy_time} - mining hardness; negative means unbreakable (default {@code -1.0}).</li>
+ *   <li>{@code explosion_resistance} - blast resistance (default {@code 3600000.0}).</li>
+ *   <li>{@code random_ticks} - whether this block receives random ticks (default {@code false}).</li>
+ *   <li>{@code tick_replace_definition} - definition id to switch to on random tick (optional).</li>
+ *   <li>{@code growth_chance} - chance (0.0-1.0) to advance on a random tick (default {@code 1.0}).</li>
+ *   <li>{@code can_place_on} - block ids this block may be placed on (optional).</li>
  * </ul>
  */
 public record CustomBlockDefinition(
@@ -35,7 +42,14 @@ public record CustomBlockDefinition(
         Optional<Identifier> model,
         boolean waterloggable,
         boolean stairConnecting,
-        boolean walkThrough
+        boolean walkThrough,
+        int lightLevel,
+        float destroyTime,
+        float explosionResistance,
+        boolean randomTicks,
+        Optional<Identifier> tickReplaceDefinition,
+        float growthChance,
+        Optional<List<Identifier>> canPlaceOn
 ) {
     public static final Codec<CustomBlockDefinition> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Box.CODEC.listOf().optionalFieldOf("shape", List.of(Box.FULL)).forGetter(CustomBlockDefinition::shape),
@@ -43,7 +57,14 @@ public record CustomBlockDefinition(
             Identifier.CODEC.optionalFieldOf("model").forGetter(CustomBlockDefinition::model),
             Codec.BOOL.optionalFieldOf("waterloggable", true).forGetter(CustomBlockDefinition::waterloggable),
             Codec.BOOL.optionalFieldOf("stair_connecting", true).forGetter(CustomBlockDefinition::stairConnecting),
-            Codec.BOOL.optionalFieldOf("walk_through", false).forGetter(CustomBlockDefinition::walkThrough)
+            Codec.BOOL.optionalFieldOf("walk_through", false).forGetter(CustomBlockDefinition::walkThrough),
+            Codec.INT.optionalFieldOf("light_level", 0).forGetter(CustomBlockDefinition::lightLevel),
+            Codec.FLOAT.optionalFieldOf("destroy_time", -1.0F).forGetter(CustomBlockDefinition::destroyTime),
+            Codec.FLOAT.optionalFieldOf("explosion_resistance", 3600000.0F).forGetter(CustomBlockDefinition::explosionResistance),
+            Codec.BOOL.optionalFieldOf("random_ticks", false).forGetter(CustomBlockDefinition::randomTicks),
+            Identifier.CODEC.optionalFieldOf("tick_replace_definition").forGetter(CustomBlockDefinition::tickReplaceDefinition),
+            Codec.FLOAT.optionalFieldOf("growth_chance", 1.0F).forGetter(CustomBlockDefinition::growthChance),
+            Identifier.CODEC.listOf().optionalFieldOf("can_place_on").forGetter(CustomBlockDefinition::canPlaceOn)
     ).apply(instance, CustomBlockDefinition::new));
 
     public VoxelShape getShape() {
