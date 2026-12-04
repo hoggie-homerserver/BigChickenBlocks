@@ -1,0 +1,114 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Particles - BigChickenBlocks</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <p class="site-title"><a href="index.html">BigChickenBlocks</a></p>
+      <p class="site-sub">Datapack-driven custom content for Fabric (currently 1.21.11)</p>
+      <nav class="main-nav">
+        <a href="index.html">Overview</a>
+        <a href="block-definition.html">Block definition</a>
+        <a href="examples.html">Examples</a>
+        <a href="creative-tabs.html">Creative tabs</a>
+        <a href="particles.html" class="active">Particles</a>
+        <a href="gamerules.html">Gamerules &amp; notes</a>
+        <a href="https://github.com/hoggie-homerserver/BigChickenBlocks">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Particles</h1>
+    <p>BigChickenBlocks adds a colored particle wrapper: <code>bigchickenblocks:colored</code>. It wraps another particle and applies a color to it, without requiring a resource pack.</p>
+
+    <h2>Usage</h2>
+    <p>Use it anywhere a normal particle id is accepted (for example <code>/particle</code>, datapacks, or server particle APIs).</p>
+    <pre><code>/particle bigchickenblocks:colored{particle:{type:"minecraft:flame"},red:0.2,green:0.5,blue:1.0} ~ ~1 ~</code></pre>
+
+    <p>You can also pass extra options:</p>
+    <pre><code>/particle bigchickenblocks:colored{particle:{type:"minecraft:flame"},red:0.25,green:0.55,blue:1.0,alpha:1.0,mode:"recolor"} ~ ~1 ~</code></pre>
+
+    <h2>Fields</h2>
+    <table>
+      <thead>
+        <tr><th>Field</th><th>Type</th><th>Default</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>particle</code></td>
+          <td>particle options</td>
+          <td>required</td>
+          <td>The inner particle to render (for example <code>{type:"minecraft:flame"}</code>).</td>
+        </tr>
+        <tr>
+          <td><code>red</code></td>
+          <td>float (0.0-1.0)</td>
+          <td><code>1.0</code></td>
+          <td>Red channel.</td>
+        </tr>
+        <tr>
+          <td><code>green</code></td>
+          <td>float (0.0-1.0)</td>
+          <td><code>1.0</code></td>
+          <td>Green channel.</td>
+        </tr>
+        <tr>
+          <td><code>blue</code></td>
+          <td>float (0.0-1.0)</td>
+          <td><code>1.0</code></td>
+          <td>Blue channel.</td>
+        </tr>
+        <tr>
+          <td><code>alpha</code></td>
+          <td>float (0.0-1.0)</td>
+          <td><code>1.0</code></td>
+          <td>Alpha/transparency.</td>
+        </tr>
+        <tr>
+          <td><code>mode</code></td>
+          <td>string</td>
+          <td><code>recolor</code></td>
+          <td>How color is applied. See below.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Modes</h2>
+    <table>
+      <thead>
+        <tr><th>Mode</th><th>Behavior</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>recolor</code></td>
+          <td>Replaces the particle color using a greyscale copy of the sprite (generated at atlas stitch time). Keeps luminance/shading/animation. Use this for already-colored sprites like flames (e.g. blue flame).</td>
+        </tr>
+        <tr>
+          <td><code>tint</code></td>
+          <td>Multiplies the particle's existing color with the configured color. Keeps original shading, but cannot fully change the hue of a sprite that is already strongly colored.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Notes</h2>
+    <ul>
+      <li>Only billboard/single-quad particles can be recolored. Particles rendered through special renderers ignore the color.</li>
+      <li>The inner particle keeps its normal behavior; the wrapper changes color (and sprite selection for <code>recolor</code> mode).</li>
+      <li>No resource pack is required for recoloring.</li>
+    </ul>
+
+    <h2>Example: blue flame</h2>
+    <pre><code>/particle bigchickenblocks:colored{particle:{type:"minecraft:flame"},red:0.25,green:0.55,blue:1.0,mode:"recolor"} ~ ~1 ~ 0.02 0.02 0.02 0 10</code></pre>
+  </main>
+
+  <footer class="wrap footer">
+    <p>BigChickenBlocks documentation. <a href="https://github.com/hoggie-homerserver/BigChickenBlocks">Source on GitHub</a>.</p>
+  </footer>
+</body>
+</html>
