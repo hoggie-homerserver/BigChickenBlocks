@@ -1,0 +1,180 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Examples - BigChickenBlocks</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <p class="site-title"><a href="index.html">BigChickenBlocks</a></p>
+      <p class="site-sub">Datapack-driven custom blocks for Fabric 1.21.11</p>
+      <nav class="main-nav">
+        <a href="index.html">Overview</a>
+        <a href="block-definition.html">Block definition</a>
+        <a href="examples.html" class="active">Examples</a>
+        <a href="creative-tabs.html">Creative tabs</a>
+        <a href="gamerules.html">Gamerules &amp; notes</a>
+        <a href="https://github.com/hoggie-homerserver/BigChickenBlocks">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Examples</h1>
+    <p>These examples use the <code>data/&lt;namespace&gt;/block/&lt;id&gt;.json</code> path. The same files also work under <code>data/&lt;namespace&gt;/bigchickenblocks/block/&lt;id&gt;.json</code>.</p>
+
+    <h2>Simple block</h2>
+    <p><code>data/mypack/block/example_stone.json</code></p>
+    <pre><code>{
+  "model": "minecraft:stone",
+  "shape": [
+    { "from": [0, 0, 0], "to": [16, 16, 16] }
+  ],
+  "collision_shape": [
+    { "from": [0, 0, 0], "to": [16, 16, 16] }
+  ],
+  "destroy_time": 1.5,
+  "blast_resistance": 6.0
+}</code></pre>
+
+    <h2>Torch-like block (light, no collision)</h2>
+    <p>Uses a small outline box for selection, but no collision so players can walk through it.</p>
+    <p><code>data/mypack/block/example_torch.json</code></p>
+    <pre><code>{
+  "model": "minecraft:torch",
+  "shape": [
+    { "from": [6, 0, 6], "to": [10, 10, 10] }
+  ],
+  "collision_shape": [],
+  "walk_through": true,
+  "light_level": 14
+}</code></pre>
+
+    <h2>Slab</h2>
+    <p>When the model is a vanilla slab, slab placement/stacking behavior is used.</p>
+    <p><code>data/mypack/block/example_slab.json</code></p>
+    <pre><code>{
+  "model": "minecraft:oak_slab",
+  "shape": [
+    { "from": [0, 0, 0], "to": [16, 8, 16] }
+  ],
+  "waterloggable": true
+}</code></pre>
+
+    <h2>Stair</h2>
+    <p>When the model is a vanilla stair, stair placement and corner connections are used. Connection can be disabled per-block or globally with a gamerule.</p>
+    <p><code>data/mypack/block/example_stair.json</code></p>
+    <pre><code>{
+  "model": "minecraft:oak_stairs",
+  "shape": [
+    { "from": [0, 0, 0], "to": [16, 8, 16] },
+    { "from": [0, 8, 0], "to": [16, 16, 8] }
+  ],
+  "waterloggable": true,
+  "stair_connecting": true
+}</code></pre>
+
+    <h2>Crop with growth stages</h2>
+    <p>Use multiple definitions and point <code>tick_replace_definition</code> to the next stage. <code>growth_items</code> allows bone meal to advance the same stage.</p>
+
+    <p><code>data/mypack/block/example_crop.json</code></p>
+    <pre><code>{
+  "model": "minecraft:wheat",
+  "shape": [
+    { "from": [0, 0, 0], "to": [16, 4, 16] }
+  ],
+  "collision_shape": [],
+  "random_ticks": true,
+  "growth_chance": 0.35,
+  "growth_items": ["minecraft:bone_meal"],
+  "tick_replace_definition": "mypack:example_crop_mid",
+  "can_place_on": ["minecraft:farmland"]
+}</code></pre>
+
+    <p><code>data/mypack/block/example_crop_mid.json</code></p>
+    <pre><code>{
+  "model": "minecraft:wheat",
+  "shape": [
+    { "from": [0, 0, 0], "to": [16, 10, 16] }
+  ],
+  "collision_shape": [],
+  "random_ticks": true,
+  "growth_chance": 0.35,
+  "growth_items": ["minecraft:bone_meal"],
+  "tick_replace_definition": "mypack:example_crop_grown",
+  "can_place_on": ["minecraft:farmland"]
+}</code></pre>
+
+    <p><code>data/mypack/block/example_crop_grown.json</code></p>
+    <pre><code>{
+  "model": "minecraft:wheat",
+  "shape": [
+    { "from": [0, 0, 0], "to": [16, 16, 16] }
+  ],
+  "collision_shape": [],
+  "can_place_on": ["minecraft:farmland"]
+}</code></pre>
+
+    <h2>Redstone output</h2>
+    <p><code>data/mypack/block/example_redstone.json</code></p>
+    <pre><code>{
+  "model": "minecraft:redstone_lamp",
+  "shape": [
+    { "from": [0, 0, 0], "to": [16, 16, 16] }
+  ],
+  "redstone_power": 15,
+  "strong_redstone_power": 15,
+  "comparator_output": 15
+}</code></pre>
+
+    <h2>Redstone input (swap definition + run command)</h2>
+    <p>Input actions trigger on the redstone edge. This example swaps between two definitions and runs a command.</p>
+
+    <p><code>data/mypack/block/example_redstone_input.json</code> (off)</p>
+    <pre><code>{
+  "model": "minecraft:iron_block",
+  "shape": [
+    { "from": [0, 0, 0], "to": [16, 16, 16] }
+  ],
+  "light_level": 0,
+  "on_powered_definition": "mypack:example_redstone_input_on",
+  "on_powered_command": "say powered on!"
+}</code></pre>
+
+    <p><code>data/mypack/block/example_redstone_input_on.json</code> (on)</p>
+    <pre><code>{
+  "model": "minecraft:glowstone",
+  "shape": [
+    { "from": [0, 0, 0], "to": [16, 16, 16] }
+  ],
+  "light_level": 15,
+  "on_unpowered_definition": "mypack:example_redstone_input",
+  "on_unpowered_command": "say powered off!"
+}</code></pre>
+
+    <h2>Vanilla override</h2>
+    <p>Vanilla blocks can be targeted by their id. This example makes grass blocks impossible to destroy with explosions:</p>
+    <p><code>data/minecraft/block/grass_block.json</code></p>
+    <pre><code>{
+  "blast_resistance": 3600000.0
+}</code></pre>
+    <p>Only a small set of safe fields is supported for vanilla overrides. See <a href="gamerules.html#vanilla-overrides">Gamerules &amp; notes</a>.</p>
+
+    <h2>Giving the block</h2>
+    <p>A custom block item is a <code>bigchickenblocks:custom_block</code> item with block entity data pointing at the definition:</p>
+    <pre><code>/give @s bigchickenblocks:custom_block[
+  minecraft:item_model="minecraft:stone",
+  minecraft:block_entity_data={id:"bigchickenblocks:custom_block",definition:"mypack:example_stone"},
+  minecraft:item_name={text:"Example Stone",color:"gray"}
+]</code></pre>
+    <p>For a reusable in-game list, define a creative tab instead (see <a href="creative-tabs.html">Creative tabs</a>).</p>
+  </main>
+
+  <footer class="wrap footer">
+    <p>BigChickenBlocks documentation. <a href="https://github.com/hoggie-homerserver/BigChickenBlocks">Source on GitHub</a>.</p>
+  </footer>
+</body>
+</html>

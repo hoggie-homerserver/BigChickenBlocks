@@ -1,0 +1,102 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gamerules & notes - BigChickenBlocks</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <p class="site-title"><a href="index.html">BigChickenBlocks</a></p>
+      <p class="site-sub">Datapack-driven custom blocks for Fabric 1.21.11</p>
+      <nav class="main-nav">
+        <a href="index.html">Overview</a>
+        <a href="block-definition.html">Block definition</a>
+        <a href="examples.html">Examples</a>
+        <a href="creative-tabs.html">Creative tabs</a>
+        <a href="gamerules.html" class="active">Gamerules &amp; notes</a>
+        <a href="https://github.com/hoggie-homerserver/BigChickenBlocks">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Gamerules &amp; notes</h1>
+
+    <h2>Gamerules</h2>
+    <p>BigChickenBlocks registers two gamerules (both default to <code>true</code>):</p>
+    <table>
+      <thead>
+        <tr><th>Gamerule</th><th>Default</th><th>Effect</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>custom_block_waterlogging</code></td>
+          <td><code>true</code></td>
+          <td>Enables waterlogging for custom blocks that allow it.</td>
+        </tr>
+        <tr>
+          <td><code>custom_block_stair_connecting</code></td>
+          <td><code>true</code></td>
+          <td>Enables inner/outer corner connections for stair-like custom blocks that allow it.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>Each rule works together with the per-block JSON field:</p>
+    <ul>
+      <li>Waterlogging is enabled only when the gamerule is on and the block definition has <code>"waterloggable": true</code>.</li>
+      <li>Stair connecting is enabled only when the gamerule is on and the block definition has <code>"stair_connecting": true</code>.</li>
+    </ul>
+
+    <div class="note">
+      <strong>Placement note:</strong> in 1.21.11 gamerules are server-side. BigChickenBlocks bakes the effective waterlogging/stair-connection state into the block state when the block is placed. Changing a gamerule affects newly placed blocks; existing placed blocks keep their state.
+    </div>
+
+    <h2 id="vanilla-overrides">Vanilla overrides</h2>
+    <p>Datapacks can also target vanilla block ids with a definition file. This uses the same loader path:</p>
+    <pre><code>data/minecraft/block/grass_block.json</code></pre>
+
+    <p>Example (make grass blocks explosion-proof):</p>
+    <pre><code>{
+  "blast_resistance": 3600000.0
+}</code></pre>
+
+    <p>Current supported override fields (v1):</p>
+    <ul>
+      <li><code>destroy_time</code></li>
+      <li><code>blast_resistance</code></li>
+      <li><code>light_level</code> (only applied when greater than 0)</li>
+    </ul>
+
+    <p>Not supported for vanilla overrides: custom model, shape/collision, walk-through, waterlogging, stair connecting, growth, redstone output/input, and placement rules. Those features are for BigChickenBlocks custom blocks.</p>
+
+    <div class="note">
+      <strong>Compatibility:</strong> vanilla overrides are applied by mixins. Use with care when other mods modify the same blocks.
+    </div>
+
+    <h2>Behavior notes</h2>
+    <ul>
+      <li><strong>Reload:</strong> run <code>/reload</code> after editing definitions. Place a new block to test state-baked properties (light, waterlogging/stair connection state).</li>
+      <li><strong>Light:</strong> <code>light_level</code> is baked into block state at placement.</li>
+      <li><strong>Redstone input:</strong> <code>on_powered_*</code> / <code>on_unpowered_*</code> trigger on the power edge (when the block becomes powered or unpowered), not every tick.</li>
+      <li><strong>Commands:</strong> redstone commands run server-side at the block position. A leading <code>/</code> is optional.</li>
+      <li><strong>Growth:</strong> growth swaps the block's definition to <code>tick_replace_definition</code>. For multi-stage crops, chain several definition files.</li>
+      <li><strong>Placement:</strong> when <code>can_place_on</code> is set, the block can only be placed on matching blocks and drops if the support becomes invalid.</li>
+      <li><strong>Collision:</strong> <code>walk_through: true</code> removes collision while keeping the outline. <code>collision_shape: []</code> also means no collision.</li>
+    </ul>
+
+    <h2>Links</h2>
+    <ul>
+      <li><a href="https://github.com/hoggie-homerserver/BigChickenBlocks">GitHub repository</a></li>
+      <li><a href="https://modrinth.com/mod/bigchickenlibrary">BigChickenLibrary (dependency)</a></li>
+    </ul>
+  </main>
+
+  <footer class="wrap footer">
+    <p>BigChickenBlocks documentation. <a href="https://github.com/hoggie-homerserver/BigChickenBlocks">Source on GitHub</a>.</p>
+  </footer>
+</body>
+</html>

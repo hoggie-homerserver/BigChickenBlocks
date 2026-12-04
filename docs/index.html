@@ -1,0 +1,80 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BigChickenBlocks - Wiki</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <p class="site-title"><a href="index.html">BigChickenBlocks</a></p>
+      <p class="site-sub">Datapack-driven custom blocks for Fabric 1.21.11</p>
+      <nav class="main-nav">
+        <a href="index.html" class="active">Overview</a>
+        <a href="block-definition.html">Block definition</a>
+        <a href="examples.html">Examples</a>
+        <a href="creative-tabs.html">Creative tabs</a>
+        <a href="gamerules.html">Gamerules &amp; notes</a>
+        <a href="https://github.com/hoggie-homerserver/BigChickenBlocks">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Overview</h1>
+    <p>BigChickenBlocks is a Fabric mod that lets datapacks define custom blocks. A block definition can use a vanilla model, custom selection/collision shapes, waterlogging, light emission, random-tick growth, redstone output/input, and placement rules.</p>
+    <p>The mod runs on both client and server. It depends on <strong>BigChickenLibrary</strong>.</p>
+
+    <h2>What it does</h2>
+    <ul>
+      <li>Load custom block definitions from datapack JSON.</li>
+      <li>Render a vanilla block model for a custom block.</li>
+      <li>Define outline and collision boxes (including no-collision walk-through blocks).</li>
+      <li>Waterloggable blocks and stair corner connections, controlled by gamerule and per-block flags.</li>
+      <li>Light level, hardness (<code>destroy_time</code>), and blast resistance (<code>blast_resistance</code>).</li>
+      <li>Random-tick growth stages, growth items (e.g. bone meal), and placement restrictions.</li>
+      <li>Redstone output (weak/strong/comparator) and redstone input actions (swap definition / run command).</li>
+      <li>Datapack-defined creative tabs and custom block items.</li>
+      <li>Vanilla block overrides for a small set of safe fields (see <a href="gamerules.html#vanilla-overrides">Vanilla overrides</a>).</li>
+    </ul>
+
+    <h2>Datapack paths</h2>
+    <p>Block definitions are loaded from either location:</p>
+    <pre><code>data/&lt;namespace&gt;/bigchickenblocks/block/&lt;id&gt;.json
+data/&lt;namespace&gt;/block/&lt;id&gt;.json</code></pre>
+    <p>Both resolve to the same definition id: <code>&lt;namespace&gt;:&lt;id&gt;</code>.</p>
+
+    <div class="note">
+      <strong>Reloading:</strong> run <code>/reload</code> after changing datapack files. Some properties are baked into block state when the block is placed (for example <code>light_level</code> and waterlogging/stair connection state), so place a new block to test changes.
+    </div>
+
+    <h2>Quick start</h2>
+    <p>1. Create a block definition at <code>data/mypack/block/my_block.json</code>:</p>
+    <pre><code>{
+  "model": "minecraft:stone",
+  "shape": [
+    { "from": [0, 0, 0], "to": [16, 16, 16] }
+  ]
+}</code></pre>
+
+    <p>2. Give yourself the block item (the definition id goes in <code>minecraft:block_entity_data.definition</code>):</p>
+    <pre><code>/give @s bigchickenblocks:custom_block[minecraft:item_model="minecraft:stone",minecraft:block_entity_data={id:"bigchickenblocks:custom_block",definition:"mypack:my_block"},minecraft:item_name={text:"My Block"}]</code></pre>
+
+    <p>3. Place it. To make it available in a creative tab, see <a href="creative-tabs.html">Creative tabs</a>.</p>
+
+    <h2>Pages</h2>
+    <ul>
+      <li><a href="block-definition.html">Block definition</a> - every JSON field, defaults, and behavior.</li>
+      <li><a href="examples.html">Examples</a> - torch, slab/stair, crop growth, redstone input/output, vanilla override.</li>
+      <li><a href="creative-tabs.html">Creative tabs</a> - item source and creative tab JSON format.</li>
+      <li><a href="gamerules.html">Gamerules &amp; notes</a> - gamerules, placement notes, vanilla override limits.</li>
+    </ul>
+  </main>
+
+  <footer class="wrap footer">
+    <p>BigChickenBlocks documentation. <a href="https://github.com/hoggie-homerserver/BigChickenBlocks">Source on GitHub</a>.</p>
+  </footer>
+</body>
+</html>

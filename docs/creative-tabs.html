@@ -1,0 +1,123 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Creative tabs - BigChickenBlocks</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <p class="site-title"><a href="index.html">BigChickenBlocks</a></p>
+      <p class="site-sub">Datapack-driven custom blocks for Fabric 1.21.11</p>
+      <nav class="main-nav">
+        <a href="index.html">Overview</a>
+        <a href="block-definition.html">Block definition</a>
+        <a href="examples.html">Examples</a>
+        <a href="creative-tabs.html" class="active">Creative tabs</a>
+        <a href="gamerules.html">Gamerules &amp; notes</a>
+        <a href="https://github.com/hoggie-homerserver/BigChickenBlocks">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Creative tabs</h1>
+    <p>BigChickenBlocks can load creative tabs from datapacks. Tabs contain item sources; the main one for custom blocks is <code>bigchickenblocks:item</code>.</p>
+
+    <h2>Paths</h2>
+    <pre><code>data/&lt;namespace&gt;/bigchickenblocks/creative_tab/&lt;id&gt;.json
+data/&lt;namespace&gt;/bigchickenblocks/item_source/&lt;id&gt;.json</code></pre>
+
+    <h2>Creative tab format</h2>
+    <pre><code>{
+  "icon": { "id": "minecraft:diamond" },
+  "title": "My Tab",
+  "items": [
+    ...
+  ]
+}</code></pre>
+    <ul>
+      <li><code>icon</code> - item id to show as the tab icon.</li>
+      <li><code>title</code> - tab title shown in the creative inventory.</li>
+      <li><code>items</code> - list of item source entries.</li>
+    </ul>
+
+    <h2>Custom block item source</h2>
+    <p>Use type <code>bigchickenblocks:item</code> and set the block definition in the item's block entity component:</p>
+    <pre><code>{
+  "type": "bigchickenblocks:item",
+  "item": {
+    "id": "bigchickenblocks:custom_block",
+    "components": {
+      "minecraft:item_model": "minecraft:stone",
+      "minecraft:block_entity_data": {
+        "id": "bigchickenblocks:custom_block",
+        "definition": "mypack:example_stone"
+      },
+      "minecraft:item_name": { "text": "Example Stone", "color": "gray" }
+    }
+  }
+}</code></pre>
+
+    <p>The important fields are:</p>
+    <ul>
+      <li><code>item.id</code> - use <code>bigchickenblocks:custom_block</code> for custom blocks.</li>
+      <li><code>minecraft:item_model</code> - the item model to display.</li>
+      <li><code>minecraft:block_entity_data.definition</code> - the custom block definition id (<code>namespace:id</code>).</li>
+      <li><code>minecraft:item_name</code> - display name.</li>
+    </ul>
+
+    <div class="note">
+      <strong>Definition id:</strong> make sure <code>definition</code> matches the JSON file name/path you created (for example <code>data/mypack/block/example_stone.json</code> -> <code>mypack:example_stone</code>).
+    </div>
+
+    <h2>Full example</h2>
+    <p><code>data/mypack/bigchickenblocks/creative_tab/my_tab.json</code></p>
+    <pre><code>{
+  "icon": {
+    "id": "minecraft:poisonous_potato"
+  },
+  "title": "My Blocks",
+  "items": [
+    {
+      "type": "bigchickenblocks:item",
+      "item": {
+        "id": "bigchickenblocks:custom_block",
+        "components": {
+          "minecraft:item_model": "minecraft:stone",
+          "minecraft:block_entity_data": {
+            "id": "bigchickenblocks:custom_block",
+            "definition": "mypack:example_stone"
+          },
+          "minecraft:item_name": { "text": "Example Stone", "color": "gray" }
+        }
+      }
+    },
+    {
+      "type": "bigchickenblocks:item",
+      "item": {
+        "id": "bigchickenblocks:custom_block",
+        "components": {
+          "minecraft:item_model": "minecraft:torch",
+          "minecraft:block_entity_data": {
+            "id": "bigchickenblocks:custom_block",
+            "definition": "mypack:example_torch"
+          },
+          "minecraft:item_name": { "text": "Example Torch", "color": "green" }
+        }
+      }
+    }
+  ]
+}</code></pre>
+
+    <h2>Other item source types</h2>
+    <p>The mod also supports <code>bigchickenblocks:loot</code> and <code>bigchickenblocks:group</code> item source types. The <code>bigchickenblocks:item</code> type shown above is the direct way to add a specific custom block item.</p>
+  </main>
+
+  <footer class="wrap footer">
+    <p>BigChickenBlocks documentation. <a href="https://github.com/hoggie-homerserver/BigChickenBlocks">Source on GitHub</a>.</p>
+  </footer>
+</body>
+</html>

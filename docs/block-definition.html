@@ -1,0 +1,228 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Block definition - BigChickenBlocks</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <p class="site-title"><a href="index.html">BigChickenBlocks</a></p>
+      <p class="site-sub">Datapack-driven custom blocks for Fabric 1.21.11</p>
+      <nav class="main-nav">
+        <a href="index.html">Overview</a>
+        <a href="block-definition.html" class="active">Block definition</a>
+        <a href="examples.html">Examples</a>
+        <a href="creative-tabs.html">Creative tabs</a>
+        <a href="gamerules.html">Gamerules &amp; notes</a>
+        <a href="https://github.com/hoggie-homerserver/BigChickenBlocks">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Block definition</h1>
+    <p>Block definitions are JSON files loaded from:</p>
+    <pre><code>data/&lt;namespace&gt;/bigchickenblocks/block/&lt;id&gt;.json
+data/&lt;namespace&gt;/block/&lt;id&gt;.json</code></pre>
+    <p>The file name becomes the definition id (<code>&lt;namespace&gt;:&lt;id&gt;</code>). This id is referenced by item components and by fields like <code>tick_replace_definition</code>.</p>
+
+    <h2>Format</h2>
+    <pre><code>{
+  "model": "minecraft:stone",
+  "shape": [
+    { "from": [0, 0, 0], "to": [16, 16, 16] }
+  ],
+  "collision_shape": [
+    { "from": [0, 0, 0], "to": [16, 16, 16] }
+  ],
+  "waterloggable": true,
+  "stair_connecting": true,
+  "walk_through": false,
+  "light_level": 0,
+  "destroy_time": 1.5,
+  "blast_resistance": 6.0,
+  "random_ticks": false,
+  "growth_chance": 1.0,
+  "growth_items": ["minecraft:bone_meal"],
+  "tick_replace_definition": "mypack:my_block_next",
+  "can_place_on": ["minecraft:farmland", "minecraft:dirt"],
+  "redstone_power": 0,
+  "strong_redstone_power": 0,
+  "comparator_output": 0,
+  "on_powered_definition": "mypack:my_block_on",
+  "on_unpowered_definition": "mypack:my_block_off",
+  "on_powered_command": "say powered",
+  "on_unpowered_command": "say unpowered"
+}</code></pre>
+    <p>All fields are optional except that you usually want <code>shape</code> and/or <code>model</code>. Unknown/omitted fields use defaults.</p>
+
+    <h2>Fields</h2>
+    <table>
+      <thead>
+        <tr><th>Field</th><th>Type</th><th>Default</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>model</code></td>
+          <td>identifier</td>
+          <td>none</td>
+          <td>Vanilla block id whose block model/state is rendered (for example <code>minecraft:stone</code>, <code>minecraft:oak_stairs</code>).</td>
+        </tr>
+        <tr>
+          <td><code>shape</code></td>
+          <td>list of boxes</td>
+          <td>full block</td>
+          <td>Outline/selection boxes in model units (16x16x16). Used as the collision shape too unless <code>collision_shape</code> is set.</td>
+        </tr>
+        <tr>
+          <td><code>collision_shape</code></td>
+          <td>list of boxes</td>
+          <td>same as <code>shape</code></td>
+          <td>Collision boxes. An explicit empty list <code>[]</code> means no collision.</td>
+        </tr>
+        <tr>
+          <td><code>walk_through</code></td>
+          <td>boolean</td>
+          <td><code>false</code></td>
+          <td>Removes collision while keeping the outline/selection box.</td>
+        </tr>
+        <tr>
+          <td><code>waterloggable</code></td>
+          <td>boolean</td>
+          <td><code>true</code></td>
+          <td>Allows waterlogging for this block. Also requires the <code>custom_block_waterlogging</code> gamerule to be enabled.</td>
+        </tr>
+        <tr>
+          <td><code>stair_connecting</code></td>
+          <td>boolean</td>
+          <td><code>true</code></td>
+          <td>Allows stair corner connections for stair-like models. Also requires the <code>custom_block_stair_connecting</code> gamerule to be enabled.</td>
+        </tr>
+        <tr>
+          <td><code>light_level</code></td>
+          <td>int (0-15)</td>
+          <td><code>0</code></td>
+          <td>Light emitted by the block. Baked into block state at placement; place a new block after changing it.</td>
+        </tr>
+        <tr>
+          <td><code>destroy_time</code></td>
+          <td>float</td>
+          <td>custom: <code>-1.0</code></td>
+          <td>Mining hardness. Negative values make the block unbreakable. For custom blocks, omitted means unbreakable.</td>
+        </tr>
+        <tr>
+          <td><code>blast_resistance</code></td>
+          <td>float</td>
+          <td>custom: <code>3600000.0</code></td>
+          <td>Blast resistance. For custom blocks, omitted means the normal unbreakable-level resistance.</td>
+        </tr>
+        <tr>
+          <td><code>random_ticks</code></td>
+          <td>boolean</td>
+          <td><code>false</code></td>
+          <td>Whether the block receives random ticks.</td>
+        </tr>
+        <tr>
+          <td><code>growth_chance</code></td>
+          <td>float (0.0-1.0)</td>
+          <td><code>1.0</code></td>
+          <td>Chance to advance on a random tick when <code>tick_replace_definition</code> is set.</td>
+        </tr>
+        <tr>
+          <td><code>tick_replace_definition</code></td>
+          <td>identifier</td>
+          <td>none</td>
+          <td>Definition id to swap to when growth advances (random tick or growth item use).</td>
+        </tr>
+        <tr>
+          <td><code>growth_items</code></td>
+          <td>list of identifiers</td>
+          <td>none</td>
+          <td>Items that can advance growth when used on the block (for example <code>minecraft:bone_meal</code>). Uses the same replacement as <code>tick_replace_definition</code>.</td>
+        </tr>
+        <tr>
+          <td><code>can_place_on</code></td>
+          <td>list of identifiers</td>
+          <td>none</td>
+          <td>If set, the block may only be placed on one of these blocks and will drop when the block below is no longer valid.</td>
+        </tr>
+        <tr>
+          <td><code>redstone_power</code></td>
+          <td>int (0-15)</td>
+          <td><code>0</code></td>
+          <td>Weak redstone power emitted by the block.</td>
+        </tr>
+        <tr>
+          <td><code>strong_redstone_power</code></td>
+          <td>int (0-15)</td>
+          <td><code>0</code></td>
+          <td>Strong/direct redstone power emitted by the block.</td>
+        </tr>
+        <tr>
+          <td><code>comparator_output</code></td>
+          <td>int (0-15)</td>
+          <td><code>0</code></td>
+          <td>Comparator output level.</td>
+        </tr>
+        <tr>
+          <td><code>on_powered_definition</code></td>
+          <td>identifier</td>
+          <td>none</td>
+          <td>Definition to swap to when the block becomes powered (redstone edge).</td>
+        </tr>
+        <tr>
+          <td><code>on_unpowered_definition</code></td>
+          <td>identifier</td>
+          <td>none</td>
+          <td>Definition to swap to when the block becomes unpowered (redstone edge).</td>
+        </tr>
+        <tr>
+          <td><code>on_powered_command</code></td>
+          <td>string</td>
+          <td>none</td>
+          <td>Command to run when the block becomes powered. Runs server-side at the block position. Leading <code>/</code> is optional.</td>
+        </tr>
+        <tr>
+          <td><code>on_unpowered_command</code></td>
+          <td>string</td>
+          <td>none</td>
+          <td>Command to run when the block becomes unpowered. Runs server-side at the block position.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Shape boxes</h2>
+    <p>Each box uses block model coordinates from <code>0</code> to <code>16</code> on each axis:</p>
+    <pre><code>{ "from": [0, 0, 0], "to": [16, 8, 16] }</code></pre>
+    <p><code>from</code> and <code>to</code> are <code>[x, y, z]</code>. Multiple boxes can be used for non-rectangular shapes.</p>
+
+    <h2>Model behavior</h2>
+    <ul>
+      <li><code>model</code> is a vanilla block id. The custom block renders that block's model/state.</li>
+      <li>If the model is a stair block, the custom block uses stair placement/connection behavior.</li>
+      <li>If the model is a slab block, the custom block uses slab placement/stacking behavior.</li>
+      <li>Stair connection and waterlogging are also controlled by gamerules and per-block flags (see <a href="gamerules.html">Gamerules &amp; notes</a>).</li>
+    </ul>
+
+    <h2>Redstone input</h2>
+    <p>Redstone input actions trigger on the powered/unpowered edge (when neighbor power changes), not every tick. A definition swap and a command can both be configured for the same transition.</p>
+    <pre><code>{
+  "model": "minecraft:iron_block",
+  "on_powered_definition": "mypack:lamp_on",
+  "on_powered_command": "say powered on!"
+}</code></pre>
+
+    <h2>Growth stages</h2>
+    <p>Growth is done by swapping to another definition. For multi-stage crops, chain definitions with <code>tick_replace_definition</code>:</p>
+    <pre><code>mypack:crop_stage_0  -&gt;  mypack:crop_stage_1  -&gt;  mypack:crop_stage_2</code></pre>
+    <p>Use <code>growth_items</code> to allow items like bone meal to advance the same stage.</p>
+  </main>
+
+  <footer class="wrap footer">
+    <p>BigChickenBlocks documentation. <a href="https://github.com/hoggie-homerserver/BigChickenBlocks">Source on GitHub</a>.</p>
+  </footer>
+</body>
+</html>
