@@ -3,7 +3,7 @@
 
 # BigChickenBlocks
 
-Datapack-driven custom blocks for Fabric (1.21.11). Create custom blocks with vanilla models, custom shapes/collision, waterlogging, light, growth, redstone, and creative-tab entries.
+Datapack-driven custom content for Fabric (currently 1.21.11). Create custom blocks with vanilla models, custom shapes/collision, waterlogging, light, growth, redstone, and creative-tab entries.
 
 Depends on **BigChickenLibrary**.
 
@@ -117,4 +117,5 @@ Both also require the per-block JSON flags (`waterloggable`, `stair_connecting`)
 - Use the exact block definition id in `minecraft:block_entity_data.definition`.
 - For crops/growth, use multiple definition files chained with `tick_replace_definition`.
 - Redstone commands run server-side at the block position.
+
 
