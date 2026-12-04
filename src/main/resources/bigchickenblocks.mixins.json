@@ -4,7 +4,9 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "MappedRegistryAccessor",
-    "ExplosionDamageCalculatorMixin"
+    "ExplosionDamageCalculatorMixin",
+    "BlockBehaviourMixin",
+    "BlockStateBaseMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -429,7 +429,7 @@ public class CustomBlock extends BaseEntityBlock implements SimpleWaterloggedBlo
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof CustomBlockEntity custom) {
             destroyTime = custom.getDefinition()
-                    .map(CustomBlockDefinition::destroyTime)
+                    .flatMap(CustomBlockDefinition::destroyTime)
                     .orElse(-1.0F);
         }
         if (destroyTime < 0.0F) {

@@ -31,7 +31,7 @@ After changing datapack files, run `/reload`. Some properties (like light) are b
   "walk_through": false,
   "light_level": 0,
   "destroy_time": 1.5,
-  "explosion_resistance": 6.0,
+  "blast_resistance": 6.0,
   "random_ticks": false,
   "growth_chance": 1.0,
   "growth_items": ["minecraft:bone_meal"],
@@ -57,7 +57,7 @@ After changing datapack files, run `/reload`. Some properties (like light) are b
 - `walk_through` - removes collision but keeps outline (default `false`).
 - `light_level` - emitted light 0-15 (default `0`). Baked at placement.
 - `destroy_time` - mining hardness; negative = unbreakable (default `-1.0`).
-- `explosion_resistance` - blast resistance (default `3600000.0`).
+- `blast_resistance` - blast resistance (default `3600000.0`).
 - `random_ticks` - receive random ticks (default `false`).
 - `growth_chance` - chance to advance on random tick, 0.0-1.0 (default `1.0`).
 - `growth_items` - items that advance growth when used on the block (e.g. bonemeal).
@@ -117,3 +117,4 @@ Both also require the per-block JSON flags (`waterloggable`, `stair_connecting`)
 - Use the exact block definition id in `minecraft:block_entity_data.definition`.
 - For crops/growth, use multiple definition files chained with `tick_replace_definition`.
 - Redstone commands run server-side at the block position.
+
