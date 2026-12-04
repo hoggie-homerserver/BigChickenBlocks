@@ -311,6 +311,10 @@ public class CustomBlock extends BaseEntityBlock implements SimpleWaterloggedBlo
         if (def.isEmpty() || !def.get().randomTicks()) {
             return;
         }
+        float chance = def.get().growthChance();
+        if (chance < 1.0F && random.nextFloat() > chance) {
+            return;
+        }
         def.get().tickReplaceDefinition().ifPresent(nextId -> {
             custom.setDefinitionId(nextId);
             // keep block state (waterlogged/facing/etc.) but refresh visuals/collision on clients
