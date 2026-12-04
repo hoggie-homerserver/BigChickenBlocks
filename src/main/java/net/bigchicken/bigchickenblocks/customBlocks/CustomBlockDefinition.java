@@ -33,7 +33,15 @@ import java.util.Optional;
  *   <li>{@code random_ticks} - whether this block receives random ticks (default {@code false}).</li>
  *   <li>{@code tick_replace_definition} - definition id to switch to on random tick (optional).</li>
  *   <li>{@code growth_chance} - chance (0.0-1.0) to advance on a random tick (default {@code 1.0}).</li>
+ *   <li>{@code growth_items} - item ids that can advance growth when used on the block (optional).</li>
  *   <li>{@code can_place_on} - block ids this block may be placed on (optional).</li>
+ *   <li>{@code redstone_power} - weak redstone output 0-15 (default {@code 0}).</li>
+ *   <li>{@code strong_redstone_power} - strong/direct redstone output 0-15 (default {@code 0}).</li>
+ *   <li>{@code comparator_output} - comparator output 0-15 (default {@code 0}).</li>
+ *   <li>{@code on_powered_definition} - definition to switch to when powered (optional).</li>
+ *   <li>{@code on_unpowered_definition} - definition to switch to when unpowered (optional).</li>
+ *   <li>{@code on_powered_command} - command/function to run when powered (optional).</li>
+ *   <li>{@code on_unpowered_command} - command/function to run when unpowered (optional).</li>
  * </ul>
  */
 public record CustomBlockDefinition(
@@ -49,9 +57,17 @@ public record CustomBlockDefinition(
         boolean randomTicks,
         Optional<Identifier> tickReplaceDefinition,
         float growthChance,
-        Optional<List<Identifier>> canPlaceOn
+        Optional<List<Identifier>> growthItems,
+        Optional<List<Identifier>> canPlaceOn,
+        int redstonePower,
+        int strongRedstonePower,
+        int comparatorOutput,
+        Optional<Identifier> onPoweredDefinition,
+        Optional<Identifier> onUnpoweredDefinition,
+        Optional<String> onPoweredCommand,
+        Optional<String> onUnpoweredCommand
 ) {
-    public static final Codec<CustomBlockDefinition> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+    private static final com.mojang.serialization.MapCodec<CustomBlockDefinition> BASE_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Box.CODEC.listOf().optionalFieldOf("shape", List.of(Box.FULL)).forGetter(CustomBlockDefinition::shape),
             Box.CODEC.listOf().optionalFieldOf("collision_shape").forGetter(CustomBlockDefinition::collisionShape),
             Identifier.CODEC.optionalFieldOf("model").forGetter(CustomBlockDefinition::model),
@@ -64,8 +80,26 @@ public record CustomBlockDefinition(
             Codec.BOOL.optionalFieldOf("random_ticks", false).forGetter(CustomBlockDefinition::randomTicks),
             Identifier.CODEC.optionalFieldOf("tick_replace_definition").forGetter(CustomBlockDefinition::tickReplaceDefinition),
             Codec.FLOAT.optionalFieldOf("growth_chance", 1.0F).forGetter(CustomBlockDefinition::growthChance),
-            Identifier.CODEC.listOf().optionalFieldOf("can_place_on").forGetter(CustomBlockDefinition::canPlaceOn)
-    ).apply(instance, CustomBlockDefinition::new));
+            Identifier.CODEC.listOf().optionalFieldOf("growth_items").forGetter(CustomBlockDefinition::growthItems),
+            Identifier.CODEC.listOf().optionalFieldOf("can_place_on").forGetter(CustomBlockDefinition::canPlaceOn),
+            Codec.INT.optionalFieldOf("redstone_power", 0).forGetter(CustomBlockDefinition::redstonePower),
+            Codec.INT.optionalFieldOf("comparator_output", 0).forGetter(CustomBlockDefinition::comparatorOutput)
+    ).apply(instance, (shape, collisionShape, model, waterloggable, stairConnecting, walkThrough, lightLevel, destroyTime, explosionResistance, randomTicks, tickReplaceDefinition, growthChance, growthItems, canPlaceOn, redstonePower, comparatorOutput) ->
+            new CustomBlockDefinition(shape, collisionShape, model, waterloggable, stairConnecting, walkThrough, lightLevel, destroyTime, explosionResistance, randomTicks, tickReplaceDefinition, growthChance, growthItems, canPlaceOn, redstonePower, 0, comparatorOutput,
+                    Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty())));
+
+    public static final Codec<CustomBlockDefinition> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            BASE_CODEC.forGetter(java.util.function.Function.identity()),
+            Codec.INT.optionalFieldOf("strong_redstone_power", 0).forGetter(CustomBlockDefinition::strongRedstonePower),
+            Identifier.CODEC.optionalFieldOf("on_powered_definition").forGetter(CustomBlockDefinition::onPoweredDefinition),
+            Identifier.CODEC.optionalFieldOf("on_unpowered_definition").forGetter(CustomBlockDefinition::onUnpoweredDefinition),
+            Codec.STRING.optionalFieldOf("on_powered_command").forGetter(CustomBlockDefinition::onPoweredCommand),
+            Codec.STRING.optionalFieldOf("on_unpowered_command").forGetter(CustomBlockDefinition::onUnpoweredCommand)
+    ).apply(instance, (base, strongRedstonePower, onPoweredDefinition, onUnpoweredDefinition, onPoweredCommand, onUnpoweredCommand) -> new CustomBlockDefinition(
+            base.shape(), base.collisionShape(), base.model(), base.waterloggable(), base.stairConnecting(), base.walkThrough(),
+            base.lightLevel(), base.destroyTime(), base.explosionResistance(), base.randomTicks(), base.tickReplaceDefinition(),
+            base.growthChance(), base.growthItems(), base.canPlaceOn(), base.redstonePower(), strongRedstonePower, base.comparatorOutput(),
+            onPoweredDefinition, onUnpoweredDefinition, onPoweredCommand, onUnpoweredCommand)));
 
     public VoxelShape getShape() {
         return buildShape(shape);

@@ -21,6 +21,7 @@ public class CustomBlockEntity extends BlockEntity {
     private Identifier definitionId;
     private VoxelShape cachedShape;
     private VoxelShape cachedCollisionShape;
+    private boolean lastPowered;
 
     public CustomBlockEntity(BlockPos pos, BlockState state) {
         super(CustomBlocks.CUSTOM_BLOCK_ENTITY, pos, state);
@@ -86,6 +87,15 @@ public class CustomBlockEntity extends BlockEntity {
         return resolveDefinition();
     }
 
+    public boolean isLastPowered() {
+        return lastPowered;
+    }
+
+    public void setLastPowered(boolean lastPowered) {
+        this.lastPowered = lastPowered;
+        setChanged();
+    }
+
     private java.util.Optional<CustomBlockDefinition> resolveDefinition() {
         if (definitionId == null || level == null) return java.util.Optional.empty();
         var reg = level.registryAccess().lookup(BigChickenBlocksRegistries.CUSTOM_BLOCK_REGISTRY_KEY);
@@ -123,12 +133,14 @@ public class CustomBlockEntity extends BlockEntity {
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         if (definitionId != null) output.putString("definition", definitionId.toString());
+        output.putBoolean("last_powered", lastPowered);
     }
 
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         this.definitionId = input.getString("definition").map(Identifier::tryParse).orElse(null);
+        this.lastPowered = input.getBooleanOr("last_powered", false);
         this.cachedShape = null;
         this.cachedCollisionShape = null;
         scheduleShapeRefresh();

@@ -323,6 +323,107 @@ public class CustomBlock extends BaseEntityBlock implements SimpleWaterloggedBlo
     }
 
     @Override
+    protected boolean isSignalSource(BlockState state) {
+        return true; // actual output comes from definition; cheap default
+    }
+
+    @Override
+    protected int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+        BlockEntity be = level.getBlockEntity(pos);
+        if (be instanceof CustomBlockEntity custom) {
+            return custom.getDefinition().map(CustomBlockDefinition::redstonePower).orElse(0);
+        }
+        return 0;
+    }
+
+    @Override
+    protected int getDirectSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+        BlockEntity be = level.getBlockEntity(pos);
+        if (be instanceof CustomBlockEntity custom) {
+            return custom.getDefinition().map(CustomBlockDefinition::strongRedstonePower).orElse(0);
+        }
+        return 0;
+    }
+
+    @Override
+    protected boolean hasAnalogOutputSignal(BlockState state) {
+        return true; // cheap; actual value comes from definition
+    }
+
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, Direction direction) {
+        BlockEntity be = level.getBlockEntity(pos);
+        if (be instanceof CustomBlockEntity custom) {
+            return custom.getDefinition().map(CustomBlockDefinition::comparatorOutput).orElse(0);
+        }
+        return 0;
+    }
+
+    @Override
+    protected net.minecraft.world.InteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state, net.minecraft.world.level.Level level, BlockPos pos,
+                                                               Player player, net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hitResult) {
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        if (blockEntity instanceof CustomBlockEntity custom) {
+            java.util.Optional<CustomBlockDefinition> def = custom.getDefinition();
+            if (def.isPresent() && def.get().growthItems().isPresent() && def.get().tickReplaceDefinition().isPresent()) {
+                Identifier itemId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
+                if (def.get().growthItems().get().contains(itemId)) {
+                    if (!level.isClientSide()) {
+                        def.get().tickReplaceDefinition().ifPresent(nextId -> {
+                            custom.setDefinitionId(nextId);
+                            level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
+                        });
+                        if (!player.getAbilities().instabuild) {
+                            stack.shrink(1);
+                        }
+                    }
+                    return net.minecraft.world.InteractionResult.SUCCESS;
+                }
+            }
+        }
+        return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
+    }
+
+    @Override
+    protected void neighborChanged(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.world.level.block.Block block, net.minecraft.world.level.redstone.Orientation orientation, boolean movedByPiston) {
+        super.neighborChanged(state, level, pos, block, orientation, movedByPiston);
+        if (level.isClientSide()) return;
+        if (!(level.getBlockEntity(pos) instanceof CustomBlockEntity custom)) return;
+        boolean powered = level.hasNeighborSignal(pos);
+        if (powered == custom.isLastPowered()) return;
+        custom.setLastPowered(powered);
+
+        java.util.Optional<CustomBlockDefinition> def = custom.getDefinition();
+        if (def.isEmpty()) return;
+
+        if (powered) {
+            def.get().onPoweredDefinition().ifPresent(id -> {
+                custom.setDefinitionId(id);
+                level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
+            });
+            def.get().onPoweredCommand().ifPresent(cmd -> runBlockCommand((net.minecraft.server.level.ServerLevel) level, pos, cmd));
+        } else {
+            def.get().onUnpoweredDefinition().ifPresent(id -> {
+                custom.setDefinitionId(id);
+                level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
+            });
+            def.get().onUnpoweredCommand().ifPresent(cmd -> runBlockCommand((net.minecraft.server.level.ServerLevel) level, pos, cmd));
+        }
+    }
+
+    private static void runBlockCommand(net.minecraft.server.level.ServerLevel level, BlockPos pos, String command) {
+        if (command == null || command.isBlank()) return;
+        String cmd = command.startsWith("/") ? command.substring(1) : command;
+        var server = level.getServer();
+        var source = server.createCommandSourceStack()
+                .withPermission(net.minecraft.server.permissions.LevelBasedPermissionSet.GAMEMASTER)
+                .withLevel(level)
+                .withPosition(net.minecraft.world.phys.Vec3.atCenterOf(pos))
+                .withSuppressedOutput();
+        server.getCommands().performPrefixedCommand(source, cmd);
+    }
+
+    @Override
     protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
         float destroyTime = -1.0F;
         BlockEntity blockEntity = level.getBlockEntity(pos);
