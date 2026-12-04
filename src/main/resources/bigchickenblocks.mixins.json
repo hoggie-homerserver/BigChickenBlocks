@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "net.bigchicken.bigchickenblocks.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "MappedRegistryAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}

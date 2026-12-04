@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "bigchickenblocks",
+  "version": "${version}",
+  "name": "BigChickenBlocks",
+  "description": "Datapack-driven custom blocks, textures/models, and creative mode tabs for Fabric.",
+  "authors": [
+    "BigChicken"
+  ],
+  "contact": {
+    "sources": "https://github.com/BigChicken/BigChickenBlocks"
+  },
+  "license": "MIT",
+  "icon": "assets/bigchickenblocks/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "net.bigchicken.bigchickenblocks.BigChickenBlocks"
+    ],
+    "client": [
+      "net.bigchicken.bigchickenblocks.BigChickenBlocksClient"
+    ]
+  },
+  "mixins": [
+    "bigchickenblocks.mixins.json",
+    {
+      "config": "bigchickenblocks.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.17.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*",
+    "bigchickenlibrary": "*"
+  }
+}

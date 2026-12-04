@@ -1,0 +1,270 @@
+![modloader: fabric](https://img.shields.io/badge/modloader-fabric-dbd0b4)
+![enviroment: server and client](https://img.shields.io/badge/environment-client%20and%20server-b01fe0)
+
+# BigChickenBlocks
+
+
+> A set of QoL improvements, designed for datapacks.
+
+## Client-side Features
+
+### Force close a GUI screen
+Pressing `Alt+Escape` while in a screen/dialog, will force it to close.
+
+> Access the config via `config/bigchickenblocks.json` or [Mod Menu](https://modrinth.com/mod/modmenu)
+
+
+### Disable Focus Border (default = `True`)
+
+Disables the white outline around text elements in dialogs.
+
+> Disable Focus Border = `False`
+![](./assets/screenshots/disabled_focus_border_off.png)
+
+> Disable Focus Border = `True`
+![](./assets/screenshots/disabled_focus_border_on.png)
+
+### Disable Warning Box (default = `True`)
+
+Disables the warning box on custom dialogs.
+
+> Disable Warning Box = `False`
+![](./assets/screenshots/disabled_warning_box_off.png)
+
+> Disable Warning Box = `True`
+![](./assets/screenshots/disabled_warning_box_on.png)
+
+### Disable Command Warning Screen (default = `True`)
+
+Disables the warning screen when running commands of op-level 1+.
+
+> Disable Command Warning Screen = `False`
+![](./assets/screenshots/disabled_command_warning_off.gif)
+
+> Disable Command Warning Screen = `True`
+![](./assets/screenshots/disabled_command_warning_on.gif)
+
+### Disable Experimental Features Warning Screen (default = `True`)
+
+Disables the warning screen when opening a world that uses experimental features.
+
+## Server-side Features
+
+### Gamerule `bigchickenblocks:send_trigger_feedback` (default = `sourceAndOps`)
+
+Controls the feedback of the `/trigger` command directly.
+
+Possible values:
+
+`disabled`: No command feedback shown to any player.
+
+`sourceOnly`: Command feedback only show to the player that ran it.
+
+`sourceAndOps`: Command feedback shown to the player that ran it *and* operators.
+
+---
+
+### Gamerule `bigchickenblocks:broadcast_macro_failure` (default = `false`)
+
+If enabled, macros that fail to be instantiated will be broadcast to *all* operators on the server.
+
+---
+
+### Gamerule `bigchickenblocks:log_macro_failure` (default = `false`)
+
+If enabled, macros that fail to be instantiated will be logged in the game's output log.
+
+---
+
+### Disabled rate limit for `/trigger`
+
+Unopped players will no longer be kicked for spamming when using `/trigger`.
+
+---
+
+### Custom Creative Mode Tabs
+
+BigChickenBlocks provides datapacks with the ability of adding items to the creative mode menu. This is done through 2 new resource types:
+
+- **Item Source**: Where to get the item data from
+- **Creative Tab**: The display settings for the tab
+
+#### Item Source (`bigchickenblocks/item_source`)
+
+There are currently 3 source types:
+
+`bigchickenblocks:item` is a basic item template, same format as a recipe output
+
+```json
+{
+  "type": "bigchickenblocks:item",
+  "item": {
+    "id": "<item_id>",
+    "components": {
+      <map of components>
+    }
+  },
+  "after": {
+    "items": <id/tag/list>,
+    "components": {
+      <map of components>
+    },
+    "predicates": {
+      <map of predicates>
+    }
+  },
+  "operator": <operator only? true/false>
+}
+```
+**Example**
+```json
+{
+  "type": "bigchickenblocks:item",
+  "item": {
+    "id": "minecraft:poisonous_potato",
+    "components": {
+      "minecraft:item_name": "NOT Poisonous Potato"
+    }
+  }
+}
+```
+---
+`bigchickenblocks:loot` uses the first output of a loot table
+
+```json
+{
+  "type": "bigchickenblocks:loot",
+  "loot": "<loot table location>",
+  "after": {
+    "items": <id/tag/list>,
+    "components": {
+      <map of components>
+    },
+    "predicates": {
+      <map of predicates>
+    }
+  },
+  "operator": <operator only? true/false>
+}
+```
+
+**Example:**
+```json
+{
+  "type": "bigchickenblocks:loot",
+  "loot": "namespace:items/my_loot_table"
+}
+```
+---
+`bigchickenblocks:group` allows you to reference multiple item sources
+
+```json
+{
+  "type": "bigchickenblocks:group",
+  "items": <id/tag/list of item sources>,
+  "after": {
+    "items": <id/tag/list>,
+    "components": {
+      <map of components>
+    },
+    "predicates": {
+      <map of predicates>
+    }
+  },
+  "operator": <operator only? true/false>
+}
+```
+
+**Example:**
+
+```json
+{
+  "type": "bigchickenblocks:group",
+  "items": [
+    {
+      "type": "bigchickenblocks:item",
+      "item": {
+        "id": "minecraft:poisonous_potato"
+      }
+    },
+    {
+      "type": "bigchickenblocks:loot",
+      "loot": "namespace:items/my_loot_table"
+    },
+    {
+      "type": "bigchickenblocks:group",
+      "items": [
+        ...
+      ]
+    }
+  ]
+}
+```
+
+Group's are even more powerful when combined with the following two fields, common to all item sources:
+
+`after` - An item predicate, used to place an item source after another item in the menu (see the section on adding to a vanilla tab)
+
+`operator` - An item only shown to operators
+<hr/>
+#### Creative Tab (`bigchickenblocks/creative_tab`)
+
+The creative tab allows you to add a unique tab to the creative mode inventory.
+
+```json
+{
+  "icon": {
+    "id": "minecraft:diamond",
+    "components": {}
+  },
+  "title": "I'm a text component!",
+  "items": [
+    <item sources>
+  ]
+}
+```
+
+##### Adding to an existing tab
+
+All vanilla tabs can be extended with the following setup:
+
+An item source tab placed at `minecraft:tags/bigchickenblocks/item_source/<id>.json`, valid ids below:
+- `building_blocks`
+- `colored_blocks`
+- `natural_blocks`
+- `functional_blocks`
+- `redstone_blocks`
+- `tools_and_utilities`
+- `combat`
+- `food_and_drinks`
+- `ingredients`
+- `spawn_eggs`
+- `op_blocks`
+
+Within that tag you can reference one of your own item sources, ex. 
+`minecraft:tags/bigchickenblocks/item_source/building_blocks.json`
+```json
+{
+  "values": [
+    "example:my_source"
+  ]
+}
+```
+
+`example:bigchickenblocks/item_source/my_source`
+```json
+{
+  "type": "bigchickenblocks:group",
+  "items": [
+    {
+      "type": "bigchickenblocks:item",
+      "item": {
+        "id": "minecraft:poisonous_potato"
+      }
+    }
+  ],
+  "after": {
+    "items": "minecraft:oak_log"
+  }
+}
+```

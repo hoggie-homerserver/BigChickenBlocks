@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "bigchickenblocks:block/custom_block"
+  }
+}

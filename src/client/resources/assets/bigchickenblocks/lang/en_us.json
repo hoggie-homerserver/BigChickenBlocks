@@ -1,0 +1,11 @@
+{
+  "text.config.bigchickenblocks.title": "BigChickenBlocks Config",
+
+  "text.config.bigchickenblocks.option.disableFocusBorder": "Disable Focus Border",
+  "text.config.bigchickenblocks.option.disableWarningBox": "Disable Warning Box",
+  "text.config.bigchickenblocks.option.disableCommandWarning": "Disable Command Warning Screen",
+
+  "gamerule.sendTriggerFeedback": "Send Trigger Feedback",
+  "gamerule.custom_block_waterlogging": "Custom Block Waterlogging",
+  "gamerule.custom_block_stair_connecting": "Custom Stair Connecting"
+}
