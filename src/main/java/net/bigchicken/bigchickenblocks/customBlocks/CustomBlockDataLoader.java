@@ -40,7 +40,27 @@ public final class CustomBlockDataLoader {
             }
         });
         definitions = Map.copyOf(loaded);
+        validateReferences(resourceManager, loaded);
         BigChickenBlocks.LOGGER.info("[BCB] Loaded {} custom block definitions from data/<ns>/block", definitions.size());
+    }
+
+    private static void validateReferences(ResourceManager resourceManager, Map<Identifier, CustomBlockDefinition> loaded) {
+        loaded.forEach((id, def) -> {
+            def.tickReplaceDefinition().ifPresent(ref -> warnMissingReference(resourceManager, loaded, id, "tick_replace_definition", ref));
+            def.onPoweredDefinition().ifPresent(ref -> warnMissingReference(resourceManager, loaded, id, "on_powered_definition", ref));
+            def.onUnpoweredDefinition().ifPresent(ref -> warnMissingReference(resourceManager, loaded, id, "on_unpowered_definition", ref));
+        });
+    }
+
+    private static void warnMissingReference(ResourceManager resourceManager, Map<Identifier, CustomBlockDefinition> loaded, Identifier sourceId, String field, Identifier ref) {
+        if (loaded.containsKey(ref)) {
+            return;
+        }
+        Identifier dynamicPath = Identifier.fromNamespaceAndPath(ref.getNamespace(), "bigchickenblocks/block/" + ref.getPath() + ".json");
+        if (resourceManager.getResource(dynamicPath).isPresent()) {
+            return;
+        }
+        BigChickenBlocks.LOGGER.warn("[BCB] Definition '{}' references missing {} '{}' (no matching file found in data/<ns>/block or data/<ns>/bigchickenblocks/block)", sourceId, field, ref);
     }
 
     public static Optional<CustomBlockDefinition> get(Identifier id) {

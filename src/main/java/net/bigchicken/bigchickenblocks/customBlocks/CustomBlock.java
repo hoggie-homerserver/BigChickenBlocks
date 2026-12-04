@@ -316,9 +316,7 @@ public class CustomBlock extends BaseEntityBlock implements SimpleWaterloggedBlo
             return;
         }
         def.get().tickReplaceDefinition().ifPresent(nextId -> {
-            custom.setDefinitionId(nextId);
-            // keep block state (waterlogged/facing/etc.) but refresh visuals/collision on clients
-            level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
+            applyDefinitionSwap(level, pos, state, custom, nextId, "tick_replace_definition");
         });
     }
 
@@ -370,8 +368,7 @@ public class CustomBlock extends BaseEntityBlock implements SimpleWaterloggedBlo
                 if (def.get().growthItems().get().contains(itemId)) {
                     if (!level.isClientSide()) {
                         def.get().tickReplaceDefinition().ifPresent(nextId -> {
-                            custom.setDefinitionId(nextId);
-                            level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
+                            applyDefinitionSwap(level, pos, state, custom, nextId, "tick_replace_definition");
                         });
                         if (!player.getAbilities().instabuild) {
                             stack.shrink(1);
@@ -398,17 +395,35 @@ public class CustomBlock extends BaseEntityBlock implements SimpleWaterloggedBlo
 
         if (powered) {
             def.get().onPoweredDefinition().ifPresent(id -> {
-                custom.setDefinitionId(id);
-                level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
+                applyDefinitionSwap(level, pos, state, custom, id, "on_powered_definition");
             });
             def.get().onPoweredCommand().ifPresent(cmd -> runBlockCommand((net.minecraft.server.level.ServerLevel) level, pos, cmd));
         } else {
             def.get().onUnpoweredDefinition().ifPresent(id -> {
-                custom.setDefinitionId(id);
-                level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
+                applyDefinitionSwap(level, pos, state, custom, id, "on_unpowered_definition");
             });
             def.get().onUnpoweredCommand().ifPresent(cmd -> runBlockCommand((net.minecraft.server.level.ServerLevel) level, pos, cmd));
         }
+    }
+
+    private static void applyDefinitionSwap(net.minecraft.world.level.Level level, BlockPos pos, BlockState state, CustomBlockEntity custom, Identifier nextId, String sourceField) {
+        if (resolveDefinition(level, nextId).isEmpty()) {
+            net.bigchicken.bigchickenblocks.BigChickenBlocks.LOGGER.warn("[BCB] Missing custom block definition '{}' referenced by {} at {} ({})",
+                    nextId, sourceField, pos.toShortString(), level.dimension().identifier());
+            return;
+        }
+        custom.setDefinitionId(nextId);
+        level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
+    }
+
+    private static Optional<CustomBlockDefinition> resolveDefinition(net.minecraft.world.level.Level level, Identifier id) {
+        Optional<CustomBlockDefinition> fromRegistry = level.registryAccess()
+                .lookup(BigChickenBlocksRegistries.CUSTOM_BLOCK_REGISTRY_KEY)
+                .flatMap(registry -> registry.getOptional(id));
+        if (fromRegistry.isPresent()) {
+            return fromRegistry;
+        }
+        return CustomBlockDataLoader.get(id);
     }
 
     private static void runBlockCommand(net.minecraft.server.level.ServerLevel level, BlockPos pos, String command) {

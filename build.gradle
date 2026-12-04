@@ -37,7 +37,11 @@ dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 
     // BigChickenLibrary runtime dependency (compile against yarn-mapped jar is avoided; dependency declared in fabric.mod.json)
-    modLocalRuntime files("C:/Users/MaxTh/Documents/BigChickenLibrary/build/libs/bigchickenlibrary-1.6.0.jar")
+    // Optional local jar for dev runtime. Override with -PbclLocalJar=path/to/bigchickenlibrary.jar
+    def localBcl = file(findProperty("bclLocalJar") ?: "../BigChickenLibrary/build/libs/bigchickenlibrary-1.6.0.jar")
+    if (localBcl.exists()) {
+        modLocalRuntime files(localBcl)
+    }
 }
 
 processResources {

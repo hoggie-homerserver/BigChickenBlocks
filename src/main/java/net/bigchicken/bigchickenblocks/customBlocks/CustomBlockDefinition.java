@@ -67,39 +67,73 @@ public record CustomBlockDefinition(
         Optional<String> onPoweredCommand,
         Optional<String> onUnpoweredCommand
 ) {
-    private static final com.mojang.serialization.MapCodec<CustomBlockDefinition> BASE_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            Box.CODEC.listOf().optionalFieldOf("shape", List.of(Box.FULL)).forGetter(CustomBlockDefinition::shape),
-            Box.CODEC.listOf().optionalFieldOf("collision_shape").forGetter(CustomBlockDefinition::collisionShape),
-            Identifier.CODEC.optionalFieldOf("model").forGetter(CustomBlockDefinition::model),
-            Codec.BOOL.optionalFieldOf("waterloggable", true).forGetter(CustomBlockDefinition::waterloggable),
-            Codec.BOOL.optionalFieldOf("stair_connecting", true).forGetter(CustomBlockDefinition::stairConnecting),
-            Codec.BOOL.optionalFieldOf("walk_through", false).forGetter(CustomBlockDefinition::walkThrough),
-            Codec.INT.optionalFieldOf("light_level", 0).forGetter(CustomBlockDefinition::lightLevel),
-            Codec.FLOAT.optionalFieldOf("destroy_time").forGetter(CustomBlockDefinition::destroyTime),
-            Codec.FLOAT.optionalFieldOf("blast_resistance").forGetter(CustomBlockDefinition::explosionResistance),
-            Codec.BOOL.optionalFieldOf("random_ticks", false).forGetter(CustomBlockDefinition::randomTicks),
-            Identifier.CODEC.optionalFieldOf("tick_replace_definition").forGetter(CustomBlockDefinition::tickReplaceDefinition),
-            Codec.FLOAT.optionalFieldOf("growth_chance", 1.0F).forGetter(CustomBlockDefinition::growthChance),
-            Identifier.CODEC.listOf().optionalFieldOf("growth_items").forGetter(CustomBlockDefinition::growthItems),
-            Identifier.CODEC.listOf().optionalFieldOf("can_place_on").forGetter(CustomBlockDefinition::canPlaceOn),
-            Codec.INT.optionalFieldOf("redstone_power", 0).forGetter(CustomBlockDefinition::redstonePower),
-            Codec.INT.optionalFieldOf("comparator_output", 0).forGetter(CustomBlockDefinition::comparatorOutput)
-    ).apply(instance, (shape, collisionShape, model, waterloggable, stairConnecting, walkThrough, lightLevel, destroyTime, explosionResistance, randomTicks, tickReplaceDefinition, growthChance, growthItems, canPlaceOn, redstonePower, comparatorOutput) ->
-            new CustomBlockDefinition(shape, collisionShape, model, waterloggable, stairConnecting, walkThrough, lightLevel, destroyTime, explosionResistance, randomTicks, tickReplaceDefinition, growthChance, growthItems, canPlaceOn, redstonePower, 0, comparatorOutput,
-                    Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty())));
+    // RecordCodecBuilder.group() supports up to 16 fields, so the definition is split into two parts.
+    private record Main(
+            List<Box> shape,
+            Optional<List<Box>> collisionShape,
+            Optional<Identifier> model,
+            boolean waterloggable,
+            boolean stairConnecting,
+            boolean walkThrough,
+            int lightLevel,
+            Optional<Float> destroyTime,
+            Optional<Float> explosionResistance,
+            boolean randomTicks,
+            Optional<Identifier> tickReplaceDefinition,
+            float growthChance,
+            Optional<List<Identifier>> growthItems,
+            Optional<List<Identifier>> canPlaceOn,
+            int redstonePower,
+            int comparatorOutput
+    ) {
+        static final com.mojang.serialization.MapCodec<Main> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                Box.CODEC.listOf().optionalFieldOf("shape", List.of(Box.FULL)).forGetter(Main::shape),
+                Box.CODEC.listOf().optionalFieldOf("collision_shape").forGetter(Main::collisionShape),
+                Identifier.CODEC.optionalFieldOf("model").forGetter(Main::model),
+                Codec.BOOL.optionalFieldOf("waterloggable", true).forGetter(Main::waterloggable),
+                Codec.BOOL.optionalFieldOf("stair_connecting", true).forGetter(Main::stairConnecting),
+                Codec.BOOL.optionalFieldOf("walk_through", false).forGetter(Main::walkThrough),
+                Codec.INT.optionalFieldOf("light_level", 0).forGetter(Main::lightLevel),
+                Codec.FLOAT.optionalFieldOf("destroy_time").forGetter(Main::destroyTime),
+                Codec.FLOAT.optionalFieldOf("blast_resistance").forGetter(Main::explosionResistance),
+                Codec.BOOL.optionalFieldOf("random_ticks", false).forGetter(Main::randomTicks),
+                Identifier.CODEC.optionalFieldOf("tick_replace_definition").forGetter(Main::tickReplaceDefinition),
+                Codec.FLOAT.optionalFieldOf("growth_chance", 1.0F).forGetter(Main::growthChance),
+                Identifier.CODEC.listOf().optionalFieldOf("growth_items").forGetter(Main::growthItems),
+                Identifier.CODEC.listOf().optionalFieldOf("can_place_on").forGetter(Main::canPlaceOn),
+                Codec.INT.optionalFieldOf("redstone_power", 0).forGetter(Main::redstonePower),
+                Codec.INT.optionalFieldOf("comparator_output", 0).forGetter(Main::comparatorOutput)
+        ).apply(instance, Main::new));
+    }
+
+    private record Extra(
+            int strongRedstonePower,
+            Optional<Identifier> onPoweredDefinition,
+            Optional<Identifier> onUnpoweredDefinition,
+            Optional<String> onPoweredCommand,
+            Optional<String> onUnpoweredCommand
+    ) {
+        static final com.mojang.serialization.MapCodec<Extra> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                Codec.INT.optionalFieldOf("strong_redstone_power", 0).forGetter(Extra::strongRedstonePower),
+                Identifier.CODEC.optionalFieldOf("on_powered_definition").forGetter(Extra::onPoweredDefinition),
+                Identifier.CODEC.optionalFieldOf("on_unpowered_definition").forGetter(Extra::onUnpoweredDefinition),
+                Codec.STRING.optionalFieldOf("on_powered_command").forGetter(Extra::onPoweredCommand),
+                Codec.STRING.optionalFieldOf("on_unpowered_command").forGetter(Extra::onUnpoweredCommand)
+        ).apply(instance, Extra::new));
+    }
 
     public static final Codec<CustomBlockDefinition> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            BASE_CODEC.forGetter(java.util.function.Function.identity()),
-            Codec.INT.optionalFieldOf("strong_redstone_power", 0).forGetter(CustomBlockDefinition::strongRedstonePower),
-            Identifier.CODEC.optionalFieldOf("on_powered_definition").forGetter(CustomBlockDefinition::onPoweredDefinition),
-            Identifier.CODEC.optionalFieldOf("on_unpowered_definition").forGetter(CustomBlockDefinition::onUnpoweredDefinition),
-            Codec.STRING.optionalFieldOf("on_powered_command").forGetter(CustomBlockDefinition::onPoweredCommand),
-            Codec.STRING.optionalFieldOf("on_unpowered_command").forGetter(CustomBlockDefinition::onUnpoweredCommand)
-    ).apply(instance, (base, strongRedstonePower, onPoweredDefinition, onUnpoweredDefinition, onPoweredCommand, onUnpoweredCommand) -> new CustomBlockDefinition(
-            base.shape(), base.collisionShape(), base.model(), base.waterloggable(), base.stairConnecting(), base.walkThrough(),
-            base.lightLevel(), base.destroyTime(), base.explosionResistance(), base.randomTicks(), base.tickReplaceDefinition(),
-            base.growthChance(), base.growthItems(), base.canPlaceOn(), base.redstonePower(), strongRedstonePower, base.comparatorOutput(),
-            onPoweredDefinition, onUnpoweredDefinition, onPoweredCommand, onUnpoweredCommand)));
+            Main.MAP_CODEC.forGetter(d -> new Main(
+                    d.shape(), d.collisionShape(), d.model(), d.waterloggable(), d.stairConnecting(), d.walkThrough(),
+                    d.lightLevel(), d.destroyTime(), d.explosionResistance(), d.randomTicks(), d.tickReplaceDefinition(),
+                    d.growthChance(), d.growthItems(), d.canPlaceOn(), d.redstonePower(), d.comparatorOutput())),
+            Extra.MAP_CODEC.forGetter(d -> new Extra(
+                    d.strongRedstonePower(), d.onPoweredDefinition(), d.onUnpoweredDefinition(), d.onPoweredCommand(), d.onUnpoweredCommand()))
+    ).apply(instance, (main, extra) -> new CustomBlockDefinition(
+            main.shape(), main.collisionShape(), main.model(), main.waterloggable(), main.stairConnecting(), main.walkThrough(),
+            main.lightLevel(), main.destroyTime(), main.explosionResistance(), main.randomTicks(), main.tickReplaceDefinition(),
+            main.growthChance(), main.growthItems(), main.canPlaceOn(), main.redstonePower(), extra.strongRedstonePower(), main.comparatorOutput(),
+            extra.onPoweredDefinition(), extra.onUnpoweredDefinition(), extra.onPoweredCommand(), extra.onUnpoweredCommand())));
 
     public VoxelShape getShape() {
         return buildShape(shape);
