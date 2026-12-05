@@ -45,6 +45,7 @@ public class RideCommandMixin {
                     (a, b) -> Component.translatable("commands.ride.mount.failure.generic", a, b)
             ).create(rider.getDisplayName(), vehicle.getDisplayName());
         }
+        serverLevel.getChunkSource().sendToTrackingPlayersAndSelf(vehicle, new net.minecraft.network.protocol.game.ClientboundSetPassengersPacket(vehicle));
         source.sendSuccess(() -> Component.translatable("commands.ride.mount.success", rider.getDisplayName(), vehicle.getDisplayName()), true);
         cir.setReturnValue(1);
     }
