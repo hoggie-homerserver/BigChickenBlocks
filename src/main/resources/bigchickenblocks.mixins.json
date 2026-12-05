@@ -6,7 +6,16 @@
     "MappedRegistryAccessor",
     "ExplosionDamageCalculatorMixin",
     "BlockBehaviourMixin",
-    "BlockStateBaseMixin"
+    "BlockStateBaseMixin",
+    "EntityAccessor",
+    "EntityDataAccessorMixin",
+    "EntityMixin",
+    "FoodDataAccessor",
+    "LivingEntityAccessor",
+    "PlayerAccessor",
+    "ServerPlayerAccessor",
+    "ServerPlayerMixin",
+    "ServerRecipeBookAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

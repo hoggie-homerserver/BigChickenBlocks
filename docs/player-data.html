@@ -1,0 +1,75 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Player data - BigChickenBlocks</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <p class="site-title"><a href="index.html">BigChickenBlocks</a></p>
+      <p class="site-sub">Datapack-driven custom content for Fabric (currently 1.21.11)</p>
+      <nav class="main-nav">
+        <a href="index.html">Overview</a>
+        <a href="block-definition.html">Block definition</a>
+        <a href="examples.html">Examples</a>
+        <a href="creative-tabs.html">Creative tabs</a>
+        <a href="particles.html">Particles</a>
+        <a href="sound-variants.html">Sound variants</a>
+        <a href="player-data.html" class="active">Player data</a>
+        <a href="gamerules.html">Gamerules &amp; notes</a>
+        <a href="https://github.com/hoggie-homerserver/BigChickenBlocks">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Player data</h1>
+    <p>BigChickenBlocks adds live <code>/data</code> editing support for players, using the same approach as the Modify Player Data mod: intercept vanilla entity data writes for players and apply changes to the live <code>ServerPlayer</code> instead of unloading/reloading player data.</p>
+
+    <h2>Usage</h2>
+    <p>Use normal vanilla <code>/data</code> commands targeting a player:</p>
+    <pre><code>/data merge entity @s {Health:6f}
+/data merge entity @s {Motion:[0.0d,1.2d,0.0d]}
+/data merge entity @s {Tags:["test_tag"]}
+/data merge entity @s {abilities:{mayfly:1b,flying:1b}}
+/data merge entity @s {foodLevel:10,foodSaturationLevel:0.0f}
+/data get entity @s Health</code></pre>
+
+    <h2>Behavior</h2>
+    <ul>
+      <li>Only changed NBT keys are applied.</li>
+      <li>Changes are applied live to the online player.</li>
+      <li>Where needed, the mod sends sync updates (motion, attributes, effects, equipment/selected slot, abilities, recipe book, etc.).</li>
+      <li>No player save unload/reload is used.</li>
+    </ul>
+
+    <h2>Supported fields (v1)</h2>
+    <p>Common supported fields include:</p>
+    <ul>
+      <li><code>Pos</code>, <code>Rotation</code>, <code>Motion</code></li>
+      <li><code>Health</code>, <code>AbsorptionAmount</code>, <code>HurtTime</code>, <code>DeathTime</code>-style entity fields where applicable</li>
+      <li><code>Food</code> fields (<code>foodLevel</code>, <code>foodSaturationLevel</code>, <code>foodExhaustionLevel</code>, <code>foodTickTimer</code>)</li>
+      <li><code>abilities</code>, <code>XpSeed</code>, <code>Score</code>, <code>SelectedItemSlot</code>, <code>SelectedItem</code></li>
+      <li><code>Inventory</code>, <code>EnderItems</code>, <code>equipment</code></li>
+      <li><code>active_effects</code>, <code>attributes</code></li>
+      <li><code>Tags</code>, <code>data</code> (custom data component)</li>
+      <li><code>Fire</code>, <code>Air</code>, <code>Silent</code>, <code>NoGravity</code>, <code>Glowing</code>, <code>Invulnerable</code>, <code>FallFlying</code>, <code>TicksFrozen</code>, <code>HasVisualFire</code></li>
+      <li><code>warden_spawn_tracker</code>, <code>entered_nether_pos</code>, <code>seenCredits</code>, <code>recipeBook</code>, <code>respawn</code>, <code>raid_omen_position</code></li>
+    </ul>
+
+    <h2>Notes</h2>
+    <ul>
+      <li>This is intended for online players and normal vanilla <code>/data</code> workflows.</li>
+      <li>Not every possible NBT field is guaranteed to have custom sync handling; unsupported/version-specific fields may be ignored.</li>
+      <li>Use normal command permissions/server rules for <code>/data</code>.</li>
+    </ul>
+  </main>
+
+  <footer class="wrap footer">
+    <p>BigChickenBlocks documentation. <a href="https://github.com/hoggie-homerserver/BigChickenBlocks">Source on GitHub</a>.</p>
+  </footer>
+</body>
+</html>
