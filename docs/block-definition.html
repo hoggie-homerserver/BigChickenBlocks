@@ -222,7 +222,7 @@ data/&lt;namespace&gt;/block/&lt;id&gt;.json</code></pre>
           <td><code>drops</code></td>
           <td>list of objects</td>
           <td>none</td>
-          <td>Custom drops when broken. Each entry: <code>id</code> (item id), <code>count</code> (default 1), <code>chance</code> (0.0-1.0, default 1.0).</td>
+          <td>Custom drops when broken. Each entry: <code>id</code>, <code>count</code> (or <code>min_count</code>/<code>max_count</code>), <code>chance</code> (0.0-1.0), optional <code>components</code> (SNBT component patch object).</td>
         </tr>
         <tr>
           <td><code>no_drops</code></td>
@@ -342,11 +342,13 @@ data/&lt;namespace&gt;/block/&lt;id&gt;.json</code></pre>
   "model": "minecraft:diamond_ore",
   "drops": [
     { "id": "minecraft:diamond", "count": 1, "chance": 1.0 },
-    { "id": "minecraft:diamond", "min_count": 1, "max_count": 2, "chance": 0.25 }
+    { "id": "minecraft:diamond", "min_count": 1, "max_count": 2, "chance": 0.25 },
+    { "id": "minecraft:diamond_sword", "count": 1, "components": "{minecraft:enchantments:{levels:{\"minecraft:sharpness\":1}}}" }
   ],
   "drop_xp_min": 1,
   "drop_xp_max": 3
 }</code></pre>
+    <p>Drop entry fields: <code>id</code>, <code>count</code> (or <code>min_count</code>/<code>max_count</code>), <code>chance</code> (0.0–1.0), and optional <code>components</code> (SNBT data component patch object, e.g. <code>{minecraft:custom_name:'"Hi"'}</code>).</p>
     <p>To drop nothing:</p>
     <pre><code>{
   "model": "minecraft:glass",

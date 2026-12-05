@@ -342,8 +342,18 @@ public class CustomBlock extends BaseEntityBlock implements SimpleWaterloggedBlo
 
     private static net.minecraft.world.item.ItemStack createDropStack(net.minecraft.server.level.ServerLevel level, CustomBlockDefinition.DropEntry entry, net.minecraft.world.item.Item item, int count) {
         net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(item, count);
-        // components (SNBT) support best-effort: use command-style parser via item stack data component patch not trivial.
-        // v1: ignore components string if parsing is not available.
+        if (entry.components().isEmpty()) return stack;
+        String raw = entry.components().get().trim();
+        if (raw.isEmpty()) return stack;
+        try {
+            net.minecraft.nbt.CompoundTag tag = net.minecraft.nbt.TagParser.parseCompoundFully(raw);
+            var ops = level.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
+            net.minecraft.core.component.DataComponentPatch patch = net.minecraft.core.component.DataComponentPatch.CODEC.parse(ops, tag)
+                    .getOrThrow(msg -> new IllegalStateException(msg));
+            stack.applyComponents(patch);
+        } catch (Exception e) {
+            net.bigchicken.bigchickenblocks.BigChickenBlocks.LOGGER.warn("[BCB] Failed to apply drop components for '{}': {}", entry.id(), e.getMessage());
+        }
         return stack;
     }
 
