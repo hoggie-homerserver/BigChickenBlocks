@@ -4,9 +4,16 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.component.CustomData;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
+import org.spongepowered.asm.mixin.gen.Invoker;
 
 @Mixin(Entity.class)
 public interface EntityAccessor {
     @Accessor
     CustomData getCustomData();
+
+    @Invoker("addPassenger")
+    void bigchickenblocks$addPassenger(Entity passenger);
+
+    @Invoker("canAddPassenger")
+    boolean bigchickenblocks$canAddPassenger(Entity passenger);
 }
