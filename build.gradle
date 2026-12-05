@@ -36,10 +36,11 @@ dependencies {
     // Fabric API. This is technically optional, but you probably want it anyway.
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 
-    // BigChickenLibrary runtime dependency (compile against yarn-mapped jar is avoided; dependency declared in fabric.mod.json)
-    // Optional local jar for dev runtime. Override with -PbclLocalJar=path/to/bigchickenlibrary.jar
+    // BigChickenLibrary dependency (compile against local jar; declared in fabric.mod.json for runtime)
+    // Optional local jar for dev. Override with -PbclLocalJar=path/to/bigchickenlibrary.jar
     def localBcl = file(findProperty("bclLocalJar") ?: "../BigChickenLibrary/build/libs/bigchickenlibrary-1.6.0.jar")
     if (localBcl.exists()) {
+        modCompileOnly files(localBcl)
         modLocalRuntime files(localBcl)
     }
 }

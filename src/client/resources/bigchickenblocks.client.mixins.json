@@ -12,7 +12,9 @@
     "SingleQuadParticleMixin",
     "SpriteLoaderMixin",
     "TextureAtlasMixin",
-    "SpriteContentsMixin"
+    "SpriteContentsMixin",
+    "WeighedSoundEventsAccessor",
+    "SoundManagerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

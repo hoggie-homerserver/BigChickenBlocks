@@ -1,5 +1,6 @@
 package net.bigchicken.bigchickenblocks;
 
+import net.bigchicken.bigchickenblocks.client.ExampleGuiCommand;
 import net.bigchicken.bigchickenblocks.client.creativeTabs.ClientTabManager;
 import net.bigchicken.bigchickenblocks.client.customBlocks.CustomBlockRenderer;
 import net.bigchicken.bigchickenblocks.customBlocks.CustomBlocks;
@@ -15,6 +16,7 @@ public class BigChickenBlocksClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		ExampleGuiCommand.initialize();
 		ClientTabManager.initialize();
 		BlockEntityRenderers.register(CustomBlocks.CUSTOM_BLOCK_ENTITY, CustomBlockRenderer::new);
 
