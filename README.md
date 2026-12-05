@@ -1,6 +1,8 @@
 ﻿![modloader: fabric](https://img.shields.io/badge/modloader-fabric-dbd0b4)
 ![environment: client and server](https://img.shields.io/badge/environment-client%20and%20server-b01fe0)
 
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/G2Z820M9XT)
+
 # BigChickenBlocks
 
 Datapack-driven custom content for Fabric (currently 1.21.11). Create custom blocks with vanilla models, custom shapes/collision, waterlogging, light, growth, redstone, and creative-tab entries.
