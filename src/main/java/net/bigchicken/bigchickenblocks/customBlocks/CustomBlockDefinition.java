@@ -42,6 +42,12 @@ import java.util.Optional;
  *   <li>{@code on_unpowered_definition} - definition to switch to when unpowered (optional).</li>
  *   <li>{@code on_powered_command} - command/function to run when powered (optional).</li>
  *   <li>{@code on_unpowered_command} - command/function to run when unpowered (optional).</li>
+ *   <li>{@code on_place_command} - command to run when placed (optional).</li>
+ *   <li>{@code on_break_command} - command to run when broken by a player (optional).</li>
+ *   <li>{@code on_place_function} - function id to run when placed (optional).</li>
+ *   <li>{@code on_break_function} - function id to run when broken by a player (optional).</li>
+ *   <li>{@code drops} - custom drops when broken (optional). Each entry: {@code id}, {@code count} (default 1), {@code chance} (default 1.0).</li>
+ *   <li>{@code no_drops} - if true, drop nothing (default false).</li>
  * </ul>
  */
 public record CustomBlockDefinition(
@@ -65,7 +71,13 @@ public record CustomBlockDefinition(
         Optional<Identifier> onPoweredDefinition,
         Optional<Identifier> onUnpoweredDefinition,
         Optional<String> onPoweredCommand,
-        Optional<String> onUnpoweredCommand
+        Optional<String> onUnpoweredCommand,
+        Optional<String> onPlaceCommand,
+        Optional<String> onBreakCommand,
+        Optional<Identifier> onPlaceFunction,
+        Optional<Identifier> onBreakFunction,
+        Optional<List<DropEntry>> drops,
+        boolean noDrops
 ) {
     // RecordCodecBuilder.group() supports up to 16 fields, so the definition is split into two parts.
     private record Main(
@@ -111,14 +123,26 @@ public record CustomBlockDefinition(
             Optional<Identifier> onPoweredDefinition,
             Optional<Identifier> onUnpoweredDefinition,
             Optional<String> onPoweredCommand,
-            Optional<String> onUnpoweredCommand
+            Optional<String> onUnpoweredCommand,
+            Optional<String> onPlaceCommand,
+            Optional<String> onBreakCommand,
+            Optional<Identifier> onPlaceFunction,
+            Optional<Identifier> onBreakFunction,
+            Optional<List<DropEntry>> drops,
+            boolean noDrops
     ) {
         static final com.mojang.serialization.MapCodec<Extra> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Codec.INT.optionalFieldOf("strong_redstone_power", 0).forGetter(Extra::strongRedstonePower),
                 Identifier.CODEC.optionalFieldOf("on_powered_definition").forGetter(Extra::onPoweredDefinition),
                 Identifier.CODEC.optionalFieldOf("on_unpowered_definition").forGetter(Extra::onUnpoweredDefinition),
                 Codec.STRING.optionalFieldOf("on_powered_command").forGetter(Extra::onPoweredCommand),
-                Codec.STRING.optionalFieldOf("on_unpowered_command").forGetter(Extra::onUnpoweredCommand)
+                Codec.STRING.optionalFieldOf("on_unpowered_command").forGetter(Extra::onUnpoweredCommand),
+                Codec.STRING.optionalFieldOf("on_place_command").forGetter(Extra::onPlaceCommand),
+                Codec.STRING.optionalFieldOf("on_break_command").forGetter(Extra::onBreakCommand),
+                Identifier.CODEC.optionalFieldOf("on_place_function").forGetter(Extra::onPlaceFunction),
+                Identifier.CODEC.optionalFieldOf("on_break_function").forGetter(Extra::onBreakFunction),
+                DropEntry.CODEC.listOf().optionalFieldOf("drops").forGetter(Extra::drops),
+                Codec.BOOL.optionalFieldOf("no_drops", false).forGetter(Extra::noDrops)
         ).apply(instance, Extra::new));
     }
 
@@ -128,12 +152,14 @@ public record CustomBlockDefinition(
                     d.lightLevel(), d.destroyTime(), d.explosionResistance(), d.randomTicks(), d.tickReplaceDefinition(),
                     d.growthChance(), d.growthItems(), d.canPlaceOn(), d.redstonePower(), d.comparatorOutput())),
             Extra.MAP_CODEC.forGetter(d -> new Extra(
-                    d.strongRedstonePower(), d.onPoweredDefinition(), d.onUnpoweredDefinition(), d.onPoweredCommand(), d.onUnpoweredCommand()))
+                    d.strongRedstonePower(), d.onPoweredDefinition(), d.onUnpoweredDefinition(), d.onPoweredCommand(), d.onUnpoweredCommand(),
+                    d.onPlaceCommand(), d.onBreakCommand(), d.onPlaceFunction(), d.onBreakFunction(), d.drops(), d.noDrops()))
     ).apply(instance, (main, extra) -> new CustomBlockDefinition(
             main.shape(), main.collisionShape(), main.model(), main.waterloggable(), main.stairConnecting(), main.walkThrough(),
             main.lightLevel(), main.destroyTime(), main.explosionResistance(), main.randomTicks(), main.tickReplaceDefinition(),
             main.growthChance(), main.growthItems(), main.canPlaceOn(), main.redstonePower(), extra.strongRedstonePower(), main.comparatorOutput(),
-            extra.onPoweredDefinition(), extra.onUnpoweredDefinition(), extra.onPoweredCommand(), extra.onUnpoweredCommand())));
+            extra.onPoweredDefinition(), extra.onUnpoweredDefinition(), extra.onPoweredCommand(), extra.onUnpoweredCommand(),
+            extra.onPlaceCommand(), extra.onBreakCommand(), extra.onPlaceFunction(), extra.onBreakFunction(), extra.drops(), extra.noDrops())));
 
     public VoxelShape getShape() {
         return buildShape(shape);
@@ -175,6 +201,14 @@ public record CustomBlockDefinition(
             result = Shapes.or(result, box.toShape());
         }
         return result.optimize();
+    }
+
+    public record DropEntry(Identifier id, int count, float chance) {
+        public static final Codec<DropEntry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Identifier.CODEC.fieldOf("id").forGetter(DropEntry::id),
+                Codec.INT.optionalFieldOf("count", 1).forGetter(DropEntry::count),
+                Codec.FLOAT.optionalFieldOf("chance", 1.0F).forGetter(DropEntry::chance)
+        ).apply(instance, DropEntry::new));
     }
 
     public record Box(double x1, double y1, double z1, double x2, double y2, double z2) {

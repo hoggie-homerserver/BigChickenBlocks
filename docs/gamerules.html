@@ -44,6 +44,11 @@
           <td><code>true</code></td>
           <td>Enables inner/outer corner connections for stair-like custom blocks that allow it.</td>
         </tr>
+        <tr>
+          <td><code>players_can_be_ridden</code></td>
+          <td><code>false</code></td>
+          <td>Allows entities to mount players using vanilla <code>/ride</code>.</td>
+        </tr>
       </tbody>
     </table>
 
@@ -78,6 +83,12 @@
     <div class="note">
       <strong>Compatibility:</strong> vanilla overrides are applied by mixins. Use with care when other mods modify the same blocks.
     </div>
+
+    <h2>Ridable players</h2>
+    <p>When <code>players_can_be_ridden</code> is enabled, vanilla <code>/ride</code> can mount an entity onto a player target:</p>
+    <pre><code>/ride @e[type=minecraft:parrot,limit=1] mount @p
+/ride @p mount @p[name=OtherPlayer]</code></pre>
+    <p>Normal <code>/ride ... dismount</code> works as usual.</p>
 
     <h2>Behavior notes</h2>
     <ul>

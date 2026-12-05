@@ -15,7 +15,8 @@
     "PlayerAccessor",
     "ServerPlayerAccessor",
     "ServerPlayerMixin",
-    "ServerRecipeBookAccessor"
+    "ServerRecipeBookAccessor",
+    "RideCommandMixin"
   ],
   "injectors": {
     "defaultRequire": 1

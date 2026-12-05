@@ -272,7 +272,49 @@ public class CustomBlock extends BaseEntityBlock implements SimpleWaterloggedBlo
         // corner shape is computed again here (which also refreshes the neighbouring stairs).
         if (!level.isClientSide()) {
             refreshStairsShape(level, pos);
+            if (level instanceof net.minecraft.server.level.ServerLevel serverLevel
+                    && level.getBlockEntity(pos) instanceof CustomBlockEntity custom) {
+                custom.getDefinition().ifPresent(def ->
+                        runBlockAction(serverLevel, pos, def.onPlaceCommand(), def.onPlaceFunction()));
+            }
         }
+    }
+
+    @Override
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (!level.isClientSide() && level instanceof net.minecraft.server.level.ServerLevel serverLevel
+                && level.getBlockEntity(pos) instanceof CustomBlockEntity custom) {
+            custom.getDefinition().ifPresent(def ->
+                    runBlockAction(serverLevel, pos, def.onBreakCommand(), def.onBreakFunction()));
+        }
+        return super.playerWillDestroy(level, pos, state, player);
+    }
+
+    @Override
+    public void playerDestroy(Level level, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity blockEntity, ItemStack tool) {
+        if (blockEntity instanceof CustomBlockEntity custom && level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            java.util.Optional<CustomBlockDefinition> defOpt = custom.getDefinition();
+            if (defOpt.isPresent()) {
+                CustomBlockDefinition def = defOpt.get();
+                if (def.noDrops()) {
+                    player.awardStat(net.minecraft.stats.Stats.BLOCK_MINED.get(this));
+                    player.causeFoodExhaustion(0.005F);
+                    return;
+                }
+                if (def.drops().isPresent()) {
+                    player.awardStat(net.minecraft.stats.Stats.BLOCK_MINED.get(this));
+                    player.causeFoodExhaustion(0.005F);
+                    for (CustomBlockDefinition.DropEntry entry : def.drops().get()) {
+                        if (entry.chance() < 1.0F && serverLevel.random.nextFloat() > entry.chance()) continue;
+                        var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(entry.id()).orElse(null);
+                        if (item == null || entry.count() <= 0) continue;
+                        popResource(serverLevel, pos, new net.minecraft.world.item.ItemStack(item, Math.max(1, entry.count())));
+                    }
+                    return;
+                }
+            }
+        }
+        super.playerDestroy(level, player, pos, state, blockEntity, tool);
     }
 
     @Override
@@ -436,6 +478,11 @@ public class CustomBlock extends BaseEntityBlock implements SimpleWaterloggedBlo
                 .withPosition(net.minecraft.world.phys.Vec3.atCenterOf(pos))
                 .withSuppressedOutput();
         server.getCommands().performPrefixedCommand(source, cmd);
+    }
+
+    private static void runBlockAction(net.minecraft.server.level.ServerLevel level, BlockPos pos, Optional<String> command, Optional<Identifier> function) {
+        command.ifPresent(cmd -> runBlockCommand(level, pos, cmd));
+        function.ifPresent(id -> runBlockCommand(level, pos, "function " + id));
     }
 
     @Override

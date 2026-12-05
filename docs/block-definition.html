@@ -194,6 +194,42 @@ data/&lt;namespace&gt;/block/&lt;id&gt;.json</code></pre>
           <td>none</td>
           <td>Command to run when the block becomes unpowered. Runs server-side at the block position.</td>
         </tr>
+        <tr>
+          <td><code>on_place_command</code></td>
+          <td>string</td>
+          <td>none</td>
+          <td>Command to run when the block is placed. Runs server-side at the block position.</td>
+        </tr>
+        <tr>
+          <td><code>on_break_command</code></td>
+          <td>string</td>
+          <td>none</td>
+          <td>Command to run when the block is broken by a player. Runs server-side at the block position.</td>
+        </tr>
+        <tr>
+          <td><code>on_place_function</code></td>
+          <td>identifier</td>
+          <td>none</td>
+          <td>Function to run when the block is placed (runs as <code>function &lt;id&gt;</code>).</td>
+        </tr>
+        <tr>
+          <td><code>on_break_function</code></td>
+          <td>identifier</td>
+          <td>none</td>
+          <td>Function to run when the block is broken by a player (runs as <code>function &lt;id&gt;</code>).</td>
+        </tr>
+        <tr>
+          <td><code>drops</code></td>
+          <td>list of objects</td>
+          <td>none</td>
+          <td>Custom drops when broken. Each entry: <code>id</code> (item id), <code>count</code> (default 1), <code>chance</code> (0.0-1.0, default 1.0).</td>
+        </tr>
+        <tr>
+          <td><code>no_drops</code></td>
+          <td>boolean</td>
+          <td><code>false</code></td>
+          <td>If true, the block drops nothing.</td>
+        </tr>
       </tbody>
     </table>
 
@@ -222,6 +258,32 @@ data/&lt;namespace&gt;/block/&lt;id&gt;.json</code></pre>
     <p>Growth is done by swapping to another definition. For multi-stage crops, chain definitions with <code>tick_replace_definition</code>:</p>
     <pre><code>mypack:crop_stage_0  -&gt;  mypack:crop_stage_1  -&gt;  mypack:crop_stage_2</code></pre>
     <p>Use <code>growth_items</code> to allow items like bone meal to advance the same stage.</p>
+
+    <h2>Place/break actions</h2>
+    <p>You can run commands or functions when a block is placed or broken by a player:</p>
+    <pre><code>{
+  "model": "minecraft:stone",
+  "on_place_command": "say placed!",
+  "on_place_function": "mypack:block/placed",
+  "on_break_command": "say broken!",
+  "on_break_function": "mypack:block/broken"
+}</code></pre>
+    <p>Function fields are run as <code>function &lt;id&gt;</code>. Commands/functions run server-side at the block position.</p>
+
+    <h2>Drops</h2>
+    <p>Custom drops can be defined per block. If <code>drops</code> is omitted and <code>no_drops</code> is false, vanilla/default behavior is used.</p>
+    <pre><code>{
+  "model": "minecraft:diamond_ore",
+  "drops": [
+    { "id": "minecraft:diamond", "count": 1, "chance": 1.0 },
+    { "id": "minecraft:diamond", "count": 1, "chance": 0.25 }
+  ]
+}</code></pre>
+    <p>To drop nothing:</p>
+    <pre><code>{
+  "model": "minecraft:glass",
+  "no_drops": true
+}</code></pre>
   </main>
 
   <footer class="wrap footer">

@@ -32,6 +32,9 @@ public final class BigChickenGameRules {
     /** Whether custom stairs may turn into inner/outer corner shapes. */
     public static final GameRule<Boolean> STAIR_CONNECTING = registerBoolean("custom_block_stair_connecting", true);
 
+    /** Whether entities may ride players via /ride. */
+    public static final GameRule<Boolean> PLAYERS_CAN_BE_RIDDEN = registerBoolean("players_can_be_ridden", false);
+
     private BigChickenGameRules() {
     }
 
@@ -62,6 +65,11 @@ public final class BigChickenGameRules {
     /** Reads the stair connecting rule, defaulting to {@code true} on the client. */
     public static boolean stairConnecting(LevelAccessor level) {
         return !(level instanceof ServerLevel server) || server.getGameRules().get(STAIR_CONNECTING);
+    }
+
+    /** Reads the ridable-players rule, defaulting to {@code false} on the client. */
+    public static boolean playersCanBeRidden(LevelAccessor level) {
+        return level instanceof ServerLevel server && server.getGameRules().get(PLAYERS_CAN_BE_RIDDEN);
     }
 
     /** Forces class initialisation so the rules are registered during mod startup. */
