@@ -296,7 +296,8 @@ public class CustomBlock extends BaseEntityBlock implements SimpleWaterloggedBlo
             java.util.Optional<CustomBlockDefinition> defOpt = custom.getDefinition();
             if (defOpt.isPresent()) {
                 CustomBlockDefinition def = defOpt.get();
-                if (def.noDrops()) {
+                boolean correctTool = !def.requiresCorrectTool() || isCorrectTool(player, def);
+                if (def.noDrops() || !correctTool) {
                     player.awardStat(net.minecraft.stats.Stats.BLOCK_MINED.get(this));
                     player.causeFoodExhaustion(0.005F);
                     return;
@@ -310,6 +311,11 @@ public class CustomBlock extends BaseEntityBlock implements SimpleWaterloggedBlo
                         if (item == null || entry.count() <= 0) continue;
                         popResource(serverLevel, pos, new net.minecraft.world.item.ItemStack(item, Math.max(1, entry.count())));
                     }
+                    return;
+                }
+                if (def.requiresCorrectTool() && !correctTool) {
+                    player.awardStat(net.minecraft.stats.Stats.BLOCK_MINED.get(this));
+                    player.causeFoodExhaustion(0.005F);
                     return;
                 }
             }
@@ -488,17 +494,54 @@ public class CustomBlock extends BaseEntityBlock implements SimpleWaterloggedBlo
     @Override
     protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
         float destroyTime = -1.0F;
+        boolean hasCustomToolRules = false;
+        boolean correctTool = player.hasCorrectToolForDrops(state);
+        float speedMultiplier = 1.0F;
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof CustomBlockEntity custom) {
-            destroyTime = custom.getDefinition()
-                    .flatMap(CustomBlockDefinition::destroyTime)
-                    .orElse(-1.0F);
+            java.util.Optional<CustomBlockDefinition> defOpt = custom.getDefinition();
+            if (defOpt.isPresent()) {
+                CustomBlockDefinition def = defOpt.get();
+                destroyTime = def.destroyTime().orElse(-1.0F);
+                if (def.correctTools().isPresent() || def.correctToolSpeed().isPresent() || def.incorrectToolSpeed().isPresent() || def.requiresCorrectTool()) {
+                    hasCustomToolRules = true;
+                    correctTool = isCorrectTool(player, def);
+                    speedMultiplier = (correctTool ? def.correctToolSpeed() : def.incorrectToolSpeed()).orElse(1.0F);
+                }
+            } else {
+                destroyTime = -1.0F;
+            }
         }
         if (destroyTime < 0.0F) {
             return 0.0F;
         }
-        int divisor = player.hasCorrectToolForDrops(state) ? 30 : 100;
-        return player.getDestroySpeed(state) / destroyTime / (float) divisor;
+        int divisor = correctTool ? 30 : 100;
+        float speed = player.getDestroySpeed(state) * speedMultiplier;
+        if (hasCustomToolRules && speed <= 0.0F) {
+            speed = speedMultiplier;
+        }
+        return speed / destroyTime / (float) divisor;
+    }
+
+    private static boolean isCorrectTool(Player player, CustomBlockDefinition def) {
+        if (def.correctTools().isEmpty()) {
+            return !def.requiresCorrectTool();
+        }
+        net.minecraft.world.item.ItemStack held = player.getMainHandItem();
+        Identifier heldId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(held.getItem());
+        for (String entry : def.correctTools().get()) {
+            if (entry == null || entry.isBlank()) continue;
+            if (entry.startsWith("#")) {
+                Identifier tagId = Identifier.tryParse(entry.substring(1));
+                if (tagId == null) continue;
+                var tag = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, tagId);
+                if (held.is(tag)) return true;
+            } else {
+                Identifier itemId = Identifier.tryParse(entry);
+                if (itemId != null && itemId.equals(heldId)) return true;
+            }
+        }
+        return false;
     }
 
     @Override

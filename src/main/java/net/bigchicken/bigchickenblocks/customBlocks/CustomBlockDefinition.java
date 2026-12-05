@@ -48,6 +48,10 @@ import java.util.Optional;
  *   <li>{@code on_break_function} - function id to run when broken by a player (optional).</li>
  *   <li>{@code drops} - custom drops when broken (optional). Each entry: {@code id}, {@code count} (default 1), {@code chance} (default 1.0).</li>
  *   <li>{@code no_drops} - if true, drop nothing (default false).</li>
+ *   <li>{@code requires_correct_tool} - if true, drops require a correct tool (default false).</li>
+ *   <li>{@code correct_tools} - item ids or #item tags considered correct tools (optional).</li>
+ *   <li>{@code correct_tool_speed} - mining speed multiplier when using a correct tool (optional).</li>
+ *   <li>{@code incorrect_tool_speed} - mining speed multiplier when not using a correct tool (optional).</li>
  * </ul>
  */
 public record CustomBlockDefinition(
@@ -77,7 +81,11 @@ public record CustomBlockDefinition(
         Optional<Identifier> onPlaceFunction,
         Optional<Identifier> onBreakFunction,
         Optional<List<DropEntry>> drops,
-        boolean noDrops
+        boolean noDrops,
+        boolean requiresCorrectTool,
+        Optional<List<String>> correctTools,
+        Optional<Float> correctToolSpeed,
+        Optional<Float> incorrectToolSpeed
 ) {
     // RecordCodecBuilder.group() supports up to 16 fields, so the definition is split into two parts.
     private record Main(
@@ -129,7 +137,11 @@ public record CustomBlockDefinition(
             Optional<Identifier> onPlaceFunction,
             Optional<Identifier> onBreakFunction,
             Optional<List<DropEntry>> drops,
-            boolean noDrops
+            boolean noDrops,
+            boolean requiresCorrectTool,
+            Optional<List<String>> correctTools,
+            Optional<Float> correctToolSpeed,
+            Optional<Float> incorrectToolSpeed
     ) {
         static final com.mojang.serialization.MapCodec<Extra> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Codec.INT.optionalFieldOf("strong_redstone_power", 0).forGetter(Extra::strongRedstonePower),
@@ -142,7 +154,11 @@ public record CustomBlockDefinition(
                 Identifier.CODEC.optionalFieldOf("on_place_function").forGetter(Extra::onPlaceFunction),
                 Identifier.CODEC.optionalFieldOf("on_break_function").forGetter(Extra::onBreakFunction),
                 DropEntry.CODEC.listOf().optionalFieldOf("drops").forGetter(Extra::drops),
-                Codec.BOOL.optionalFieldOf("no_drops", false).forGetter(Extra::noDrops)
+                Codec.BOOL.optionalFieldOf("no_drops", false).forGetter(Extra::noDrops),
+                Codec.BOOL.optionalFieldOf("requires_correct_tool", false).forGetter(Extra::requiresCorrectTool),
+                Codec.STRING.listOf().optionalFieldOf("correct_tools").forGetter(Extra::correctTools),
+                Codec.FLOAT.optionalFieldOf("correct_tool_speed").forGetter(Extra::correctToolSpeed),
+                Codec.FLOAT.optionalFieldOf("incorrect_tool_speed").forGetter(Extra::incorrectToolSpeed)
         ).apply(instance, Extra::new));
     }
 
@@ -153,13 +169,15 @@ public record CustomBlockDefinition(
                     d.growthChance(), d.growthItems(), d.canPlaceOn(), d.redstonePower(), d.comparatorOutput())),
             Extra.MAP_CODEC.forGetter(d -> new Extra(
                     d.strongRedstonePower(), d.onPoweredDefinition(), d.onUnpoweredDefinition(), d.onPoweredCommand(), d.onUnpoweredCommand(),
-                    d.onPlaceCommand(), d.onBreakCommand(), d.onPlaceFunction(), d.onBreakFunction(), d.drops(), d.noDrops()))
+                    d.onPlaceCommand(), d.onBreakCommand(), d.onPlaceFunction(), d.onBreakFunction(), d.drops(), d.noDrops(),
+                    d.requiresCorrectTool(), d.correctTools(), d.correctToolSpeed(), d.incorrectToolSpeed()))
     ).apply(instance, (main, extra) -> new CustomBlockDefinition(
             main.shape(), main.collisionShape(), main.model(), main.waterloggable(), main.stairConnecting(), main.walkThrough(),
             main.lightLevel(), main.destroyTime(), main.explosionResistance(), main.randomTicks(), main.tickReplaceDefinition(),
             main.growthChance(), main.growthItems(), main.canPlaceOn(), main.redstonePower(), extra.strongRedstonePower(), main.comparatorOutput(),
             extra.onPoweredDefinition(), extra.onUnpoweredDefinition(), extra.onPoweredCommand(), extra.onUnpoweredCommand(),
-            extra.onPlaceCommand(), extra.onBreakCommand(), extra.onPlaceFunction(), extra.onBreakFunction(), extra.drops(), extra.noDrops())));
+            extra.onPlaceCommand(), extra.onBreakCommand(), extra.onPlaceFunction(), extra.onBreakFunction(), extra.drops(), extra.noDrops(),
+            extra.requiresCorrectTool(), extra.correctTools(), extra.correctToolSpeed(), extra.incorrectToolSpeed())));
 
     public VoxelShape getShape() {
         return buildShape(shape);

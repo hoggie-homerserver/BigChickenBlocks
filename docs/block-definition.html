@@ -230,6 +230,30 @@ data/&lt;namespace&gt;/block/&lt;id&gt;.json</code></pre>
           <td><code>false</code></td>
           <td>If true, the block drops nothing.</td>
         </tr>
+        <tr>
+          <td><code>requires_correct_tool</code></td>
+          <td>boolean</td>
+          <td><code>false</code></td>
+          <td>If true, custom drops require a correct tool.</td>
+        </tr>
+        <tr>
+          <td><code>correct_tools</code></td>
+          <td>list of strings</td>
+          <td>none</td>
+          <td>Item ids or <code>#item_tags</code> considered correct tools (e.g. <code>minecraft:iron_pickaxe</code>, <code>#minecraft:pickaxes</code>, copper tools supported the same way).</td>
+        </tr>
+        <tr>
+          <td><code>correct_tool_speed</code></td>
+          <td>float</td>
+          <td><code>1.0</code></td>
+          <td>Mining speed multiplier when using a correct tool.</td>
+        </tr>
+        <tr>
+          <td><code>incorrect_tool_speed</code></td>
+          <td>float</td>
+          <td><code>1.0</code></td>
+          <td>Mining speed multiplier when not using a correct tool.</td>
+        </tr>
       </tbody>
     </table>
 
@@ -283,6 +307,23 @@ data/&lt;namespace&gt;/block/&lt;id&gt;.json</code></pre>
     <pre><code>{
   "model": "minecraft:glass",
   "no_drops": true
+}</code></pre>
+
+    <h2>Tool / mining rules</h2>
+    <p>You can control which tools are “correct” and how fast they mine. <code>correct_tools</code> accepts item ids and item tags (including copper tools/tags where available).</p>
+    <pre><code>{
+  "model": "minecraft:stone",
+  "destroy_time": 1.5,
+  "requires_correct_tool": true,
+  "correct_tools": [
+    "#minecraft:pickaxes",
+    "minecraft:copper_pickaxe"
+  ],
+  "correct_tool_speed": 2.0,
+  "incorrect_tool_speed": 0.25,
+  "drops": [
+    { "id": "minecraft:cobblestone", "count": 1 }
+  ]
 }</code></pre>
   </main>
 
