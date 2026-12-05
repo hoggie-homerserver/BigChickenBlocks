@@ -493,33 +493,28 @@ public class CustomBlock extends BaseEntityBlock implements SimpleWaterloggedBlo
 
     @Override
     protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
-        float destroyTime = -1.0F;
-        boolean hasCustomToolRules = false;
-        boolean correctTool = player.hasCorrectToolForDrops(state);
-        float speedMultiplier = 1.0F;
         BlockEntity blockEntity = level.getBlockEntity(pos);
-        if (blockEntity instanceof CustomBlockEntity custom) {
-            java.util.Optional<CustomBlockDefinition> defOpt = custom.getDefinition();
-            if (defOpt.isPresent()) {
-                CustomBlockDefinition def = defOpt.get();
-                destroyTime = def.destroyTime().orElse(-1.0F);
-                if (def.correctTools().isPresent() || def.correctToolSpeed().isPresent() || def.incorrectToolSpeed().isPresent() || def.requiresCorrectTool()) {
-                    hasCustomToolRules = true;
-                    correctTool = isCorrectTool(player, def);
-                    speedMultiplier = (correctTool ? def.correctToolSpeed() : def.incorrectToolSpeed()).orElse(1.0F);
-                }
-            } else {
-                destroyTime = -1.0F;
-            }
+        if (!(blockEntity instanceof CustomBlockEntity custom)) {
+            return super.getDestroyProgress(state, player, level, pos);
         }
-        if (destroyTime < 0.0F) {
-            return 0.0F;
+        java.util.Optional<CustomBlockDefinition> defOpt = custom.getDefinition();
+        float destroyTime = defOpt.flatMap(CustomBlockDefinition::destroyTime).orElse(-1.0F);
+        if (destroyTime < 0.0F) return 0.0F;
+        if (destroyTime == 0.0F) return 1.0F;
+
+        boolean hasCustomToolRules = defOpt.map(def ->
+                def.correctTools().isPresent() || def.correctToolSpeed().isPresent()
+                        || def.incorrectToolSpeed().isPresent() || def.requiresCorrectTool()).orElse(false);
+        boolean correctTool = hasCustomToolRules ? isCorrectTool(player, defOpt.get()) : player.hasCorrectToolForDrops(state);
+        float speedMultiplier = 1.0F;
+        if (hasCustomToolRules) {
+            CustomBlockDefinition def = defOpt.get();
+            speedMultiplier = (correctTool ? def.correctToolSpeed() : def.incorrectToolSpeed()).orElse(1.0F);
         }
+
         int divisor = correctTool ? 30 : 100;
-        float speed = player.getDestroySpeed(state) * speedMultiplier;
-        if (hasCustomToolRules && speed <= 0.0F) {
-            speed = speedMultiplier;
-        }
+        float speed = player.getDestroySpeed(state) * speedMultiplier; // includes haste/mining fatigue/efficiency
+        if (speed <= 0.0F) speed = 0.0F;
         return speed / destroyTime / (float) divisor;
     }
 
