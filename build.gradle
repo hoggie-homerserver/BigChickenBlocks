@@ -94,7 +94,7 @@ publishing {
 
 modrinth {
     token = System.getenv("MODRINTH_TOKEN")
-    projectId = "bigchickenblocks"
+    projectId = "bigchicken-blocks"
     versionNumber = project.version
     versionType = "release"
     uploadFile = remapJar
