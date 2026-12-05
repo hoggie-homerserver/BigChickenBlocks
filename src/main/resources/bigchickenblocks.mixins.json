@@ -13,6 +13,7 @@
     "FoodDataAccessor",
     "LivingEntityAccessor",
     "PlayerAccessor",
+    "PlayerMixin",
     "ServerPlayerAccessor",
     "ServerPlayerMixin",
     "ServerRecipeBookAccessor",
