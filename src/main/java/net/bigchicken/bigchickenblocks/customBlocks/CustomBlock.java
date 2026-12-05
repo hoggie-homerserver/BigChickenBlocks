@@ -274,8 +274,9 @@ public class CustomBlock extends BaseEntityBlock implements SimpleWaterloggedBlo
             refreshStairsShape(level, pos);
             if (level instanceof net.minecraft.server.level.ServerLevel serverLevel
                     && level.getBlockEntity(pos) instanceof CustomBlockEntity custom) {
+                Player p = placer instanceof Player ? (Player) placer : null;
                 custom.getDefinition().ifPresent(def ->
-                        runBlockAction(serverLevel, pos, def.onPlaceCommand(), def.onPlaceFunction()));
+                        runBlockAction(serverLevel, pos, p, def.onPlaceCommand(), def.onPlaceFunction(), def.runAs()));
             }
         }
     }
@@ -285,7 +286,7 @@ public class CustomBlock extends BaseEntityBlock implements SimpleWaterloggedBlo
         if (!level.isClientSide() && level instanceof net.minecraft.server.level.ServerLevel serverLevel
                 && level.getBlockEntity(pos) instanceof CustomBlockEntity custom) {
             custom.getDefinition().ifPresent(def ->
-                    runBlockAction(serverLevel, pos, def.onBreakCommand(), def.onBreakFunction()));
+                    runBlockAction(serverLevel, pos, player, def.onBreakCommand(), def.onBreakFunction(), def.runAs()));
         }
         return super.playerWillDestroy(level, pos, state, player);
     }
@@ -308,19 +309,53 @@ public class CustomBlock extends BaseEntityBlock implements SimpleWaterloggedBlo
                     for (CustomBlockDefinition.DropEntry entry : def.drops().get()) {
                         if (entry.chance() < 1.0F && serverLevel.random.nextFloat() > entry.chance()) continue;
                         var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(entry.id()).orElse(null);
-                        if (item == null || entry.count() <= 0) continue;
-                        popResource(serverLevel, pos, new net.minecraft.world.item.ItemStack(item, Math.max(1, entry.count())));
+                        if (item == null) continue;
+                        int count = resolveCount(entry, serverLevel.random);
+                        if (count <= 0) continue;
+                        net.minecraft.world.item.ItemStack stack = createDropStack(serverLevel, entry, item, count);
+                        popResource(serverLevel, pos, stack);
                     }
+                    dropXp(serverLevel, pos, def);
                     return;
                 }
-                if (def.requiresCorrectTool() && !correctTool) {
+                if (def.dropSelf().isPresent() && !def.dropSelf().get()) {
                     player.awardStat(net.minecraft.stats.Stats.BLOCK_MINED.get(this));
                     player.causeFoodExhaustion(0.005F);
+                    dropXp(serverLevel, pos, def);
                     return;
                 }
             }
         }
         super.playerDestroy(level, player, pos, state, blockEntity, tool);
+        if (blockEntity instanceof CustomBlockEntity custom && level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            custom.getDefinition().ifPresent(def -> dropXp(serverLevel, pos, def));
+        }
+    }
+
+    private static int resolveCount(CustomBlockDefinition.DropEntry entry, RandomSource random) {
+        int min = entry.minCount().orElse(entry.count());
+        int max = entry.maxCount().orElse(entry.count());
+        if (max < min) max = min;
+        if (min == max) return min;
+        return min + random.nextInt(max - min + 1);
+    }
+
+    private static net.minecraft.world.item.ItemStack createDropStack(net.minecraft.server.level.ServerLevel level, CustomBlockDefinition.DropEntry entry, net.minecraft.world.item.Item item, int count) {
+        net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(item, count);
+        // components (SNBT) support best-effort: use command-style parser via item stack data component patch not trivial.
+        // v1: ignore components string if parsing is not available.
+        return stack;
+    }
+
+    private static void dropXp(net.minecraft.server.level.ServerLevel level, BlockPos pos, CustomBlockDefinition def) {
+        if (def.dropXpMin().isEmpty() && def.dropXpMax().isEmpty()) return;
+        int min = def.dropXpMin().orElse(0);
+        int max = def.dropXpMax().orElse(min);
+        if (max < min) max = min;
+        int xp = min == max ? min : min + level.random.nextInt(max - min + 1);
+        if (xp > 0) {
+            net.minecraft.world.entity.ExperienceOrb.award(level, net.minecraft.world.phys.Vec3.atCenterOf(pos), xp);
+        }
     }
 
     @Override
@@ -445,12 +480,12 @@ public class CustomBlock extends BaseEntityBlock implements SimpleWaterloggedBlo
             def.get().onPoweredDefinition().ifPresent(id -> {
                 applyDefinitionSwap(level, pos, state, custom, id, "on_powered_definition");
             });
-            def.get().onPoweredCommand().ifPresent(cmd -> runBlockCommand((net.minecraft.server.level.ServerLevel) level, pos, cmd));
+            def.get().onPoweredCommand().ifPresent(cmd -> runBlockCommand((net.minecraft.server.level.ServerLevel) level, pos, null, cmd, def.get().runAs()));
         } else {
             def.get().onUnpoweredDefinition().ifPresent(id -> {
                 applyDefinitionSwap(level, pos, state, custom, id, "on_unpowered_definition");
             });
-            def.get().onUnpoweredCommand().ifPresent(cmd -> runBlockCommand((net.minecraft.server.level.ServerLevel) level, pos, cmd));
+            def.get().onUnpoweredCommand().ifPresent(cmd -> runBlockCommand((net.minecraft.server.level.ServerLevel) level, pos, null, cmd, def.get().runAs()));
         }
     }
 
@@ -474,7 +509,7 @@ public class CustomBlock extends BaseEntityBlock implements SimpleWaterloggedBlo
         return CustomBlockDataLoader.get(id);
     }
 
-    private static void runBlockCommand(net.minecraft.server.level.ServerLevel level, BlockPos pos, String command) {
+    private static void runBlockCommand(net.minecraft.server.level.ServerLevel level, BlockPos pos, @Nullable Player player, String command, Optional<String> runAs) {
         if (command == null || command.isBlank()) return;
         String cmd = command.startsWith("/") ? command.substring(1) : command;
         var server = level.getServer();
@@ -483,12 +518,24 @@ public class CustomBlock extends BaseEntityBlock implements SimpleWaterloggedBlo
                 .withLevel(level)
                 .withPosition(net.minecraft.world.phys.Vec3.atCenterOf(pos))
                 .withSuppressedOutput();
+
+        String mode = runAs.map(String::toLowerCase).orElse("server");
+        if ("player".equals(mode) && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+            source = serverPlayer.createCommandSourceStack()
+                    .withPermission(net.minecraft.server.permissions.LevelBasedPermissionSet.GAMEMASTER)
+                    .withLevel(level)
+                    .withPosition(net.minecraft.world.phys.Vec3.atCenterOf(pos))
+                    .withSuppressedOutput();
+        } else if ("block".equals(mode) || "server".equals(mode)) {
+            // default block/server context
+        }
+
         server.getCommands().performPrefixedCommand(source, cmd);
     }
 
-    private static void runBlockAction(net.minecraft.server.level.ServerLevel level, BlockPos pos, Optional<String> command, Optional<Identifier> function) {
-        command.ifPresent(cmd -> runBlockCommand(level, pos, cmd));
-        function.ifPresent(id -> runBlockCommand(level, pos, "function " + id));
+    private static void runBlockAction(net.minecraft.server.level.ServerLevel level, BlockPos pos, @Nullable Player player, Optional<String> command, Optional<Identifier> function, Optional<String> runAs) {
+        command.ifPresent(cmd -> runBlockCommand(level, pos, player, cmd, runAs));
+        function.ifPresent(id -> runBlockCommand(level, pos, player, "function " + id, runAs));
     }
 
     @Override
@@ -509,7 +556,11 @@ public class CustomBlock extends BaseEntityBlock implements SimpleWaterloggedBlo
         float speedMultiplier = 1.0F;
         if (hasCustomToolRules) {
             CustomBlockDefinition def = defOpt.get();
-            speedMultiplier = (correctTool ? def.correctToolSpeed() : def.incorrectToolSpeed()).orElse(1.0F);
+            if (correctTool) {
+                speedMultiplier = def.correctToolSpeed().orElse(def.toolSpeed().orElse(1.0F));
+            } else {
+                speedMultiplier = def.incorrectToolSpeed().orElse(1.0F);
+            }
         }
 
         int divisor = correctTool ? 30 : 100;
@@ -519,12 +570,25 @@ public class CustomBlock extends BaseEntityBlock implements SimpleWaterloggedBlo
     }
 
     private static boolean isCorrectTool(Player player, CustomBlockDefinition def) {
-        if (def.correctTools().isEmpty()) {
-            return !def.requiresCorrectTool();
-        }
         net.minecraft.world.item.ItemStack held = player.getMainHandItem();
         Identifier heldId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(held.getItem());
-        for (String entry : def.correctTools().get()) {
+
+        boolean hasAnyRule = def.correctTools().isPresent() || def.preferredTools().isPresent()
+                || def.mineableTags().isPresent() || def.minToolTier().isPresent();
+        if (!hasAnyRule) {
+            return !def.requiresCorrectTool();
+        }
+
+        if (def.correctTools().isPresent() && matchesToolEntry(held, heldId, def.correctTools().get())) return true;
+        if (def.preferredTools().isPresent() && matchesToolEntry(held, heldId, def.preferredTools().get())) return true;
+        if (def.mineableTags().isPresent() && matchesMineableTags(held, heldId, def.mineableTags().get())) return true;
+        if (def.minToolTier().isPresent()) return meetsMinTier(heldId, def.minToolTier().get());
+
+        return false;
+    }
+
+    private static boolean matchesToolEntry(net.minecraft.world.item.ItemStack held, Identifier heldId, java.util.List<String> entries) {
+        for (String entry : entries) {
             if (entry == null || entry.isBlank()) continue;
             if (entry.startsWith("#")) {
                 Identifier tagId = Identifier.tryParse(entry.substring(1));
@@ -537,6 +601,57 @@ public class CustomBlock extends BaseEntityBlock implements SimpleWaterloggedBlo
             }
         }
         return false;
+    }
+
+    private static boolean matchesMineableTags(net.minecraft.world.item.ItemStack held, Identifier heldId, java.util.List<String> tags) {
+        for (String raw : tags) {
+            if (raw == null || raw.isBlank()) continue;
+            String t = raw.startsWith("#") ? raw.substring(1) : raw;
+            switch (t) {
+                case "minecraft:mineable/pickaxe" -> { if (held.is(net.minecraft.tags.ItemTags.PICKAXES)) return true; }
+                case "minecraft:mineable/axe" -> { if (held.is(net.minecraft.tags.ItemTags.AXES)) return true; }
+                case "minecraft:mineable/shovel" -> { if (held.is(net.minecraft.tags.ItemTags.SHOVELS)) return true; }
+                case "minecraft:mineable/hoe" -> { if (held.is(net.minecraft.tags.ItemTags.HOES)) return true; }
+                default -> {
+                    Identifier tagId = Identifier.tryParse(t);
+                    if (tagId != null) {
+                        var itemTag = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, tagId);
+                        if (held.is(itemTag)) return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean meetsMinTier(Identifier heldId, String minTier) {
+        int heldTier = toolTier(heldId);
+        int required = tierRank(minTier);
+        return heldTier >= required && heldTier >= 0;
+    }
+
+    private static int tierRank(String name) {
+        if (name == null) return 0;
+        return switch (name.toLowerCase()) {
+            case "wood", "wooden", "gold", "golden" -> 0;
+            case "stone" -> 1;
+            case "copper" -> 2;
+            case "iron" -> 3;
+            case "diamond" -> 4;
+            case "netherite" -> 5;
+            default -> 0;
+        };
+    }
+
+    private static int toolTier(Identifier itemId) {
+        String path = itemId.getPath();
+        if (path.contains("netherite_")) return 5;
+        if (path.contains("diamond_")) return 4;
+        if (path.contains("iron_")) return 3;
+        if (path.contains("copper_")) return 2; // copper tier
+        if (path.contains("stone_")) return 1;
+        if (path.contains("wooden_") || path.contains("golden_")) return 0;
+        return -1;
     }
 
     @Override

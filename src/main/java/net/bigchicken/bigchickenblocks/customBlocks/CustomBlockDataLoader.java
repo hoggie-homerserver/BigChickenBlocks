@@ -49,7 +49,21 @@ public final class CustomBlockDataLoader {
             def.tickReplaceDefinition().ifPresent(ref -> warnMissingReference(resourceManager, loaded, id, "tick_replace_definition", ref));
             def.onPoweredDefinition().ifPresent(ref -> warnMissingReference(resourceManager, loaded, id, "on_powered_definition", ref));
             def.onUnpoweredDefinition().ifPresent(ref -> warnMissingReference(resourceManager, loaded, id, "on_unpowered_definition", ref));
+            def.onPlaceFunction().ifPresent(ref -> warnMissingFunction(resourceManager, id, "on_place_function", ref));
+            def.onBreakFunction().ifPresent(ref -> warnMissingFunction(resourceManager, id, "on_break_function", ref));
+            def.minToolTier().ifPresent(tier -> {
+                switch (tier.toLowerCase()) {
+                    case "wood", "wooden", "stone", "copper", "iron", "gold", "golden", "diamond", "netherite" -> {}
+                    default -> BigChickenBlocks.LOGGER.warn("[BCB] Definition '{}' has unknown min_tool_tier '{}'", id, tier);
+                }
+            });
         });
+    }
+
+    private static void warnMissingFunction(ResourceManager resourceManager, Identifier sourceId, String field, Identifier ref) {
+        Identifier path = Identifier.fromNamespaceAndPath(ref.getNamespace(), "function/" + ref.getPath() + ".mcfunction");
+        if (resourceManager.getResource(path).isPresent()) return;
+        BigChickenBlocks.LOGGER.warn("[BCB] Definition '{}' references missing function '{}' ({})", sourceId, field, ref);
     }
 
     private static void warnMissingReference(ResourceManager resourceManager, Map<Identifier, CustomBlockDefinition> loaded, Identifier sourceId, String field, Identifier ref) {

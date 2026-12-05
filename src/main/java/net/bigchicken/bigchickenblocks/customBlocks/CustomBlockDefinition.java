@@ -82,12 +82,20 @@ public record CustomBlockDefinition(
         Optional<Identifier> onBreakFunction,
         Optional<List<DropEntry>> drops,
         boolean noDrops,
+        Optional<Boolean> dropSelf,
+        Optional<Integer> dropXpMin,
+        Optional<Integer> dropXpMax,
         boolean requiresCorrectTool,
         Optional<List<String>> correctTools,
+        Optional<List<String>> mineableTags,
+        Optional<List<String>> preferredTools,
+        Optional<Float> toolSpeed,
+        Optional<String> minToolTier,
         Optional<Float> correctToolSpeed,
-        Optional<Float> incorrectToolSpeed
+        Optional<Float> incorrectToolSpeed,
+        Optional<String> runAs
 ) {
-    // RecordCodecBuilder.group() supports up to 16 fields, so the definition is split into two parts.
+    // RecordCodecBuilder.group() supports up to 16 fields, so the definition is split into parts.
     private record Main(
             List<Box> shape,
             Optional<List<Box>> collisionShape,
@@ -126,7 +134,7 @@ public record CustomBlockDefinition(
         ).apply(instance, Main::new));
     }
 
-    private record Extra(
+    private record ExtraA(
             int strongRedstonePower,
             Optional<Identifier> onPoweredDefinition,
             Optional<Identifier> onUnpoweredDefinition,
@@ -138,28 +146,50 @@ public record CustomBlockDefinition(
             Optional<Identifier> onBreakFunction,
             Optional<List<DropEntry>> drops,
             boolean noDrops,
+            Optional<Boolean> dropSelf,
+            Optional<Integer> dropXpMin,
+            Optional<Integer> dropXpMax,
+            Optional<String> runAs
+    ) {
+        static final com.mojang.serialization.MapCodec<ExtraA> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                Codec.INT.optionalFieldOf("strong_redstone_power", 0).forGetter(ExtraA::strongRedstonePower),
+                Identifier.CODEC.optionalFieldOf("on_powered_definition").forGetter(ExtraA::onPoweredDefinition),
+                Identifier.CODEC.optionalFieldOf("on_unpowered_definition").forGetter(ExtraA::onUnpoweredDefinition),
+                Codec.STRING.optionalFieldOf("on_powered_command").forGetter(ExtraA::onPoweredCommand),
+                Codec.STRING.optionalFieldOf("on_unpowered_command").forGetter(ExtraA::onUnpoweredCommand),
+                Codec.STRING.optionalFieldOf("on_place_command").forGetter(ExtraA::onPlaceCommand),
+                Codec.STRING.optionalFieldOf("on_break_command").forGetter(ExtraA::onBreakCommand),
+                Identifier.CODEC.optionalFieldOf("on_place_function").forGetter(ExtraA::onPlaceFunction),
+                Identifier.CODEC.optionalFieldOf("on_break_function").forGetter(ExtraA::onBreakFunction),
+                DropEntry.CODEC.listOf().optionalFieldOf("drops").forGetter(ExtraA::drops),
+                Codec.BOOL.optionalFieldOf("no_drops", false).forGetter(ExtraA::noDrops),
+                Codec.BOOL.optionalFieldOf("drop_self").forGetter(ExtraA::dropSelf),
+                Codec.INT.optionalFieldOf("drop_xp_min").forGetter(ExtraA::dropXpMin),
+                Codec.INT.optionalFieldOf("drop_xp_max").forGetter(ExtraA::dropXpMax),
+                Codec.STRING.optionalFieldOf("run_as").forGetter(ExtraA::runAs)
+        ).apply(instance, ExtraA::new));
+    }
+
+    private record ExtraB(
             boolean requiresCorrectTool,
             Optional<List<String>> correctTools,
+            Optional<List<String>> mineableTags,
+            Optional<List<String>> preferredTools,
+            Optional<Float> toolSpeed,
+            Optional<String> minToolTier,
             Optional<Float> correctToolSpeed,
             Optional<Float> incorrectToolSpeed
     ) {
-        static final com.mojang.serialization.MapCodec<Extra> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-                Codec.INT.optionalFieldOf("strong_redstone_power", 0).forGetter(Extra::strongRedstonePower),
-                Identifier.CODEC.optionalFieldOf("on_powered_definition").forGetter(Extra::onPoweredDefinition),
-                Identifier.CODEC.optionalFieldOf("on_unpowered_definition").forGetter(Extra::onUnpoweredDefinition),
-                Codec.STRING.optionalFieldOf("on_powered_command").forGetter(Extra::onPoweredCommand),
-                Codec.STRING.optionalFieldOf("on_unpowered_command").forGetter(Extra::onUnpoweredCommand),
-                Codec.STRING.optionalFieldOf("on_place_command").forGetter(Extra::onPlaceCommand),
-                Codec.STRING.optionalFieldOf("on_break_command").forGetter(Extra::onBreakCommand),
-                Identifier.CODEC.optionalFieldOf("on_place_function").forGetter(Extra::onPlaceFunction),
-                Identifier.CODEC.optionalFieldOf("on_break_function").forGetter(Extra::onBreakFunction),
-                DropEntry.CODEC.listOf().optionalFieldOf("drops").forGetter(Extra::drops),
-                Codec.BOOL.optionalFieldOf("no_drops", false).forGetter(Extra::noDrops),
-                Codec.BOOL.optionalFieldOf("requires_correct_tool", false).forGetter(Extra::requiresCorrectTool),
-                Codec.STRING.listOf().optionalFieldOf("correct_tools").forGetter(Extra::correctTools),
-                Codec.FLOAT.optionalFieldOf("correct_tool_speed").forGetter(Extra::correctToolSpeed),
-                Codec.FLOAT.optionalFieldOf("incorrect_tool_speed").forGetter(Extra::incorrectToolSpeed)
-        ).apply(instance, Extra::new));
+        static final com.mojang.serialization.MapCodec<ExtraB> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                Codec.BOOL.optionalFieldOf("requires_correct_tool", false).forGetter(ExtraB::requiresCorrectTool),
+                Codec.STRING.listOf().optionalFieldOf("correct_tools").forGetter(ExtraB::correctTools),
+                Codec.STRING.listOf().optionalFieldOf("mineable_tags").forGetter(ExtraB::mineableTags),
+                Codec.STRING.listOf().optionalFieldOf("preferred_tools").forGetter(ExtraB::preferredTools),
+                Codec.FLOAT.optionalFieldOf("tool_speed").forGetter(ExtraB::toolSpeed),
+                Codec.STRING.optionalFieldOf("min_tool_tier").forGetter(ExtraB::minToolTier),
+                Codec.FLOAT.optionalFieldOf("correct_tool_speed").forGetter(ExtraB::correctToolSpeed),
+                Codec.FLOAT.optionalFieldOf("incorrect_tool_speed").forGetter(ExtraB::incorrectToolSpeed)
+        ).apply(instance, ExtraB::new));
     }
 
     public static final Codec<CustomBlockDefinition> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -167,17 +197,22 @@ public record CustomBlockDefinition(
                     d.shape(), d.collisionShape(), d.model(), d.waterloggable(), d.stairConnecting(), d.walkThrough(),
                     d.lightLevel(), d.destroyTime(), d.explosionResistance(), d.randomTicks(), d.tickReplaceDefinition(),
                     d.growthChance(), d.growthItems(), d.canPlaceOn(), d.redstonePower(), d.comparatorOutput())),
-            Extra.MAP_CODEC.forGetter(d -> new Extra(
+            ExtraA.MAP_CODEC.forGetter(d -> new ExtraA(
                     d.strongRedstonePower(), d.onPoweredDefinition(), d.onUnpoweredDefinition(), d.onPoweredCommand(), d.onUnpoweredCommand(),
                     d.onPlaceCommand(), d.onBreakCommand(), d.onPlaceFunction(), d.onBreakFunction(), d.drops(), d.noDrops(),
-                    d.requiresCorrectTool(), d.correctTools(), d.correctToolSpeed(), d.incorrectToolSpeed()))
-    ).apply(instance, (main, extra) -> new CustomBlockDefinition(
+                    d.dropSelf(), d.dropXpMin(), d.dropXpMax(), d.runAs())),
+            ExtraB.MAP_CODEC.forGetter(d -> new ExtraB(
+                    d.requiresCorrectTool(), d.correctTools(), d.mineableTags(), d.preferredTools(), d.toolSpeed(), d.minToolTier(),
+                    d.correctToolSpeed(), d.incorrectToolSpeed()))
+    ).apply(instance, (main, a, b) -> new CustomBlockDefinition(
             main.shape(), main.collisionShape(), main.model(), main.waterloggable(), main.stairConnecting(), main.walkThrough(),
             main.lightLevel(), main.destroyTime(), main.explosionResistance(), main.randomTicks(), main.tickReplaceDefinition(),
-            main.growthChance(), main.growthItems(), main.canPlaceOn(), main.redstonePower(), extra.strongRedstonePower(), main.comparatorOutput(),
-            extra.onPoweredDefinition(), extra.onUnpoweredDefinition(), extra.onPoweredCommand(), extra.onUnpoweredCommand(),
-            extra.onPlaceCommand(), extra.onBreakCommand(), extra.onPlaceFunction(), extra.onBreakFunction(), extra.drops(), extra.noDrops(),
-            extra.requiresCorrectTool(), extra.correctTools(), extra.correctToolSpeed(), extra.incorrectToolSpeed())));
+            main.growthChance(), main.growthItems(), main.canPlaceOn(), main.redstonePower(), a.strongRedstonePower(), main.comparatorOutput(),
+            a.onPoweredDefinition(), a.onUnpoweredDefinition(), a.onPoweredCommand(), a.onUnpoweredCommand(),
+            a.onPlaceCommand(), a.onBreakCommand(), a.onPlaceFunction(), a.onBreakFunction(),
+            a.drops(), a.noDrops(), a.dropSelf(), a.dropXpMin(), a.dropXpMax(),
+            b.requiresCorrectTool(), b.correctTools(), b.mineableTags(), b.preferredTools(), b.toolSpeed(), b.minToolTier(),
+            b.correctToolSpeed(), b.incorrectToolSpeed(), a.runAs())));
 
     public VoxelShape getShape() {
         return buildShape(shape);
@@ -221,11 +256,14 @@ public record CustomBlockDefinition(
         return result.optimize();
     }
 
-    public record DropEntry(Identifier id, int count, float chance) {
+    public record DropEntry(Identifier id, int count, Optional<Integer> minCount, Optional<Integer> maxCount, float chance, Optional<String> components) {
         public static final Codec<DropEntry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Identifier.CODEC.fieldOf("id").forGetter(DropEntry::id),
                 Codec.INT.optionalFieldOf("count", 1).forGetter(DropEntry::count),
-                Codec.FLOAT.optionalFieldOf("chance", 1.0F).forGetter(DropEntry::chance)
+                Codec.INT.optionalFieldOf("min_count").forGetter(DropEntry::minCount),
+                Codec.INT.optionalFieldOf("max_count").forGetter(DropEntry::maxCount),
+                Codec.FLOAT.optionalFieldOf("chance", 1.0F).forGetter(DropEntry::chance),
+                Codec.STRING.optionalFieldOf("components").forGetter(DropEntry::components)
         ).apply(instance, DropEntry::new));
     }
 
