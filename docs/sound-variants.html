@@ -1,0 +1,64 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sound variants - BigChickenBlocks</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <p class="site-title"><a href="index.html">BigChickenBlocks</a></p>
+      <p class="site-sub">Datapack-driven custom content for Fabric (currently 1.21.11)</p>
+      <nav class="main-nav">
+        <a href="index.html">Overview</a>
+        <a href="block-definition.html">Block definition</a>
+        <a href="examples.html">Examples</a>
+        <a href="creative-tabs.html">Creative tabs</a>
+        <a href="particles.html">Particles</a>
+        <a href="sound-variants.html" class="active">Sound variants</a>
+        <a href="gamerules.html">Gamerules &amp; notes</a>
+        <a href="https://github.com/hoggie-homerserver/BigChickenBlocks">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Sound variants</h1>
+    <p>BigChickenBlocks adds client-side numbered sound event aliases for sound events that have multiple variants. This lets <code>/playsound</code> play one specific variant instead of a random one.</p>
+
+    <h2>How it works</h2>
+    <ul>
+      <li>After client sound reload, the mod looks at every loaded sound event.</li>
+      <li>If a sound event has 2 or more variants, it registers extra IDs: <code>&lt;id&gt;_1</code>, <code>&lt;id&gt;_2</code>, etc.</li>
+      <li>Numbering is 1-based and follows the loaded sound list order.</li>
+      <li>The original sound event ID is unchanged and still plays a random variant as normal.</li>
+    </ul>
+
+    <h2>Examples</h2>
+    <p>Random (vanilla):</p>
+    <pre><code>/playsound minecraft:ambient.cave master @s ~ ~ ~ 1 1
+/playsound minecraft:entity.allay.death master @s ~ ~ ~ 1 1</code></pre>
+
+    <p>Specific variant:</p>
+    <pre><code>/playsound minecraft:ambient.cave_1 master @s ~ ~ ~ 1 1
+/playsound minecraft:ambient.cave_2 master @s ~ ~ ~ 1 1
+/playsound minecraft:entity.allay.death_1 master @s ~ ~ ~ 1 1
+/playsound minecraft:entity.allay.death_2 master @s ~ ~ ~ 1 1</code></pre>
+
+    <h2>Notes</h2>
+    <ul>
+      <li><strong>Client-side:</strong> the numbered IDs are registered on the client. Players need the mod for the numbered IDs to resolve.</li>
+      <li><strong>Resource-pack dependent:</strong> variant count and order come from the currently loaded sounds (including resource packs).</li>
+      <li><strong>No overrides:</strong> existing sound event IDs are never replaced.</li>
+      <li><strong>Only multi-variant events:</strong> events with a single sound do not get <code>_1</code> aliases.</li>
+      <li><strong>Tab completion:</strong> the generated IDs are normal sound event entries, so <code>/playsound</code> tab completion can suggest them.</li>
+    </ul>
+  </main>
+
+  <footer class="wrap footer">
+    <p>BigChickenBlocks documentation. <a href="https://github.com/hoggie-homerserver/BigChickenBlocks">Source on GitHub</a>.</p>
+  </footer>
+</body>
+</html>
